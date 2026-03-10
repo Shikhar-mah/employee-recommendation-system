@@ -1,12 +1,15 @@
 package com.backend.employee_recommendation.service;
 
 import com.backend.employee_recommendation.module.Employee;
+import com.backend.employee_recommendation.module.Skill;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
+import com.backend.employee_recommendation.repository.SkillRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -14,18 +17,20 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     EmployeeRepository employeeRepository;
 
-    @Override
-    public Employee addEmployee(Employee employee) {
-        employeeRepository.save(employee);
-        return employee;
-    }
+    @Autowired
+    SkillRepository skillRepository;
 
     @Override
-    public List<Employee> addManyEmployees(List<Employee> employeeList) {
-        for(Employee employee: employeeList){
-            employeeRepository.save(employee);
+    public Employee addEmployee(Employee employee) {
+        Set<Skill> managedSkills = new HashSet<>();
+        for(Skill skill : employee.getSkills()){
+            Skill existingSkill = skillRepository
+                    .findByName(skill.getName())
+                    .orElseGet(() -> skillRepository.save(skill));
+            managedSkills.add(existingSkill);
         }
-        return employeeList;
+        employee.setSkills(managedSkills);
+        return employeeRepository.save(employee);
     }
 
     @Override
@@ -35,24 +40,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         return allEmployees;
     }
 
-//    @Override
-//    public HashSet<Employee> searchEmployee(List<String> skills) {
-//
-//        HashSet<Employee> employeesFetched = null;
-//
-//        for(String skill : skills){
-//            List<Employee> employeeWithParticularSkill = employeeRepository.findBySkills(skill);
-//            for(Employee employee: employeeWithParticularSkill){
-//                employeesFetched.add(employee);
-//            }
-//        }
-//
-//        return employeesFetched;
-//    }
-
     @Override
-    public Employee getEmployee(Long id) {
-        return null;
+    public List<Employee> searchEmployee(List<String> skills) {
+        return employeeRepository.findEmployeesBySkills(skills);
     }
 
     @Override

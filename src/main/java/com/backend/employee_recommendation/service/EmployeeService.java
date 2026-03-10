@@ -13,9 +13,9 @@ import java.util.List;
 //@Service
 public interface EmployeeService {
     Employee addEmployee(Employee employee);
-    List<Employee> addManyEmployees(List<Employee> employeeList);
+//    List<Employee> addManyEmployees(List<Employee> employeeList);
     List<Employee> getAllEmployees();
-//    HashSet<Employee> searchEmployee(List<String> skills);
-    Employee getEmployee(Long id);
+    List<Employee> searchEmployee(List<String> skills);
+//    Employee getEmployee(Long id);
     void deleteEmployee(Long id);
 }

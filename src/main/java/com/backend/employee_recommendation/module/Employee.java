@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(
         name = "employee",
@@ -47,6 +50,12 @@ public class Employee {
     @NotNull
     String designation;
 
-    @NotNull
-    String skills;
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(
+            name = "employee_skills",
+            joinColumns = @JoinColumn(name = "employee_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    Set<Skill> skills = new HashSet<Skill>();
+
 }

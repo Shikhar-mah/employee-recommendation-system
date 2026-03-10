@@ -11,6 +11,6 @@ import java.util.List;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
-//    @Query(nativeQuery = true, value = "SELECT * from employee where skills ~ ('(^|,)\\\\s*' || :skill || '\\\\s*(,|$)')")
-//    List<Employee> findBySkills(@Param("skill") String skill);
+    @Query("SELECT DISTINCT e FROM Employee e JOIN e.skills s WHERE s.name IN :skills")
+    List<Employee> findEmployeesBySkills(@Param("skills") List<String> skills);
 }
