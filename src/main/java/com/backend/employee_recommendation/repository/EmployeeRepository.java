@@ -12,6 +12,6 @@ import java.util.UUID;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
-    @Query("SELECT DISTINCT e FROM Employee e JOIN e.skills s WHERE s.name IN :skills")
-    List<Employee> findEmployeesBySkills(@Param("skills") List<String> skills);
+//    @Query("SELECT DISTINCT e FROM Employee e JOIN e.skills s WHERE s.name IN :skills")
+//    List<Employee> findEmployeesBySkills(@Param("skills") List<String> skills);
 }

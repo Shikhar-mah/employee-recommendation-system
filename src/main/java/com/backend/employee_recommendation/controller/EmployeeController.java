@@ -21,11 +21,6 @@ public class EmployeeController {
         return ResponseEntity.ok(employeeService.addEmployee(employee));
     }
 
-//    @PostMapping("/add-many-employee")
-//    public ResponseEntity<List<Employee>> addManyEmployees(@RequestBody List<Employee> employeeList){
-//        return ResponseEntity.ok(employeeService.addManyEmployees(employeeList));
-//    }
-
     @GetMapping("/all-employees")
     public ResponseEntity<List<Employee>> getAllEmployees(){
         return ResponseEntity.ok(employeeService.getAllEmployees());

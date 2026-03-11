@@ -14,6 +14,6 @@ public class Skill {
     @GeneratedValue
     private UUID id;
 
-    @Column(unique = true)
-    String skill_name;
+    @Column(name = "skill_name", unique = true)
+    String skillName;
 }
