@@ -22,6 +22,7 @@ public class Employee {
     private String empId;
 
     @NotNull
+    @Column(unique = true)
     private String name;
 
     @NotNull
