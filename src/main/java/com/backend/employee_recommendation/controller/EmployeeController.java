@@ -1,6 +1,7 @@
 package com.backend.employee_recommendation.controller;
 
 
+import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,10 @@ public class EmployeeController {
     @Autowired
     EmployeeService employeeService;
 
-//    @PostMapping("/add-employee")
-//    public ResponseEntity<Employee> addEmployee(@RequestBody Employee employee){
-//        return ResponseEntity.ok(employeeService.addEmployee(employee));
-//    }
+    @PostMapping("/add-employee")
+    public ResponseEntity<Employee> addEmployee(@RequestBody EmployeeDTO employee){
+        return ResponseEntity.ok(employeeService.addEmployee(employee));
+    }
 //
 //    @GetMapping("/all-employees")
 //    public ResponseEntity<List<Employee>> getAllEmployees(){

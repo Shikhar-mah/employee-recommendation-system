@@ -16,4 +16,10 @@ public class Skill {
 
     @Column(name = "skill_name", unique = true)
     String skillName;
+
+    public Skill(String skillName){
+        this.skillName = skillName;
+    }
+
+
 }

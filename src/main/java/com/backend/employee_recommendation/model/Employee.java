@@ -32,6 +32,6 @@ public class Employee {
 
     private int experience;
 
-    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<EmployeeSkill> skills;
 }

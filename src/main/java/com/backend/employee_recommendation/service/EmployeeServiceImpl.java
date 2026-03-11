@@ -1,5 +1,6 @@
 package com.backend.employee_recommendation.service;
 
+import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.model.EmployeeSkill;
 import com.backend.employee_recommendation.model.Skill;
@@ -25,7 +26,32 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //Adding a new employee
     @Override
-    public Employee addEmployee(Employee employee) {
+    public Employee addEmployee(EmployeeDTO dto) {
+
+        Employee employee = new Employee();
+
+        employee.setName(dto.getName());
+        employee.setEmail(dto.getEmail());
+        employee.setDesignation(dto.getDesignation());
+        employee.setExperience(dto.getExperience());
+//        employee_to_save.setSkills(getListOfEmployeeSkills(dto.getSkills(), employee_to_save));
+
+        //adding skills to employee
+        List<EmployeeSkill> employeeSkills = new ArrayList<>();
+        for(String skillName: dto.getSkills()){
+            Skill skill = skillRepository.findBySkillName(skillName)
+                    .orElseGet(() -> {
+                        Skill newSkill = new Skill(skillName);
+                        return skillRepository.save(newSkill);
+                    });
+
+            EmployeeSkill es = new EmployeeSkill();
+            es.setEmployee(employee);
+            es.setSkill(skill);
+            employeeSkills.add(es);
+        }
+
+        employee.setSkills(employeeSkills);
         return employeeRepository.save(employee);
     }
 
@@ -86,4 +112,30 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return updatedList;
     }
+
+
+    List<EmployeeSkill> getListOfEmployeeSkills(List<String> skills, Employee employee){
+
+        //created a list of skills
+        List<Skill> list_of_skills = new ArrayList<>();
+        for(String skillName:skills){
+            list_of_skills.add(new Skill(skillName));
+        }
+
+        //create a list of Employee Skills
+        List<EmployeeSkill> list_of_emp_skills = new ArrayList<>();
+
+
+
+
+
+
+
+
+        return null;
+    }
+
+
+
+
 }
