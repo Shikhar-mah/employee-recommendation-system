@@ -1,8 +1,6 @@
 package com.backend.employee_recommendation.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.List;
@@ -17,22 +15,16 @@ public class Employee {
     @GeneratedValue
     private UUID id;
 
-    @Column(name = "emp_id", unique = true)
-    @NotNull
     private String empId;
 
-    @NotNull
-    @Column(unique = true)
     private String name;
 
-    @NotNull
-    @Email
     private String email;
 
     private String designation;
 
     private int experience;
 
-    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "employee")
     private List<EmployeeSkill> skills;
 }

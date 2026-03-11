@@ -2,7 +2,6 @@ package com.backend.employee_recommendation.model;
 
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import java.util.List;
 import java.util.UUID;
@@ -16,12 +15,10 @@ public class Project {
     @GeneratedValue
     private UUID id;
 
-    @NotNull
     private String name;
 
-    @Column(name = "vendor_name")
     private String vendorName;
 
-    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "project")
     private List<ProjectRequiredSkills> requiredSkills;
 }
