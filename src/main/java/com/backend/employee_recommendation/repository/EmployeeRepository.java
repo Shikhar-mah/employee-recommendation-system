@@ -1,6 +1,6 @@
 package com.backend.employee_recommendation.repository;
 
-import com.backend.employee_recommendation.module.Employee;
+import com.backend.employee_recommendation.model.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

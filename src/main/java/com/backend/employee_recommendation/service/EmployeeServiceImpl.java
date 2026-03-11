@@ -1,7 +1,7 @@
 package com.backend.employee_recommendation.service;
 
-import com.backend.employee_recommendation.module.Employee;
-import com.backend.employee_recommendation.module.Skill;
+import com.backend.employee_recommendation.model.Employee;
+import com.backend.employee_recommendation.model.Skill;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
 import com.backend.employee_recommendation.repository.SkillRepository;
 import org.springframework.beans.factory.annotation.Autowired;

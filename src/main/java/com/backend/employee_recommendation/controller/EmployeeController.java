@@ -1,14 +1,12 @@
 package com.backend.employee_recommendation.controller;
 
 
-import com.backend.employee_recommendation.module.Employee;
+import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashSet;
 import java.util.List;
 
 @RestController

@@ -1,6 +1,6 @@
 package com.backend.employee_recommendation.repository;
 
-import com.backend.employee_recommendation.module.Skill;
+import com.backend.employee_recommendation.model.Skill;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

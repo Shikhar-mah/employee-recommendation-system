@@ -1,4 +1,4 @@
-package com.backend.employee_recommendation.module;
+package com.backend.employee_recommendation.model;
 
 import jakarta.persistence.*;
 import lombok.Data;

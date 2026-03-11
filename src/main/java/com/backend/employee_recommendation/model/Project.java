@@ -1,4 +1,4 @@
-package com.backend.employee_recommendation.module;
+package com.backend.employee_recommendation.model;
 
 
 import jakarta.persistence.*;
@@ -29,7 +29,7 @@ public class Project {
     String projectId;
 
     @NotNull
-    @Pattern(regexp = "^[A-Za-z]*$", message = "The name must be alphabets only")
+    @Pattern(regexp = "^[A-Za-z ]+$", message = "The name must be alphabets only")
     @Size(min = 3, max = 40)
     String vendorName;
 
