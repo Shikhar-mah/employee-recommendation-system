@@ -16,17 +16,17 @@ import java.util.List;
 @RequestMapping("/project")
 public class ProjectController {
 
-    @Autowired
-    ProjectService projectService;
-
-    @PostMapping("/add-new-project")
-    public ResponseEntity<Project> addProject(Project project){
-        return ResponseEntity.ok(projectService.addProject(project));
-    }
-
-    @GetMapping("/available-employee")
-    public ResponseEntity<List<Employee>> listOfAvailableEmployees(List<String> skills){
-        return ResponseEntity.ok(projectService.capableEmployeeForProjectAndAvailability(skills));
-    }
+//    @Autowired
+//    ProjectService projectService;
+//
+//    @PostMapping("/add-new-project")
+//    public ResponseEntity<Project> addProject(Project project){
+//        return ResponseEntity.ok(projectService.addProject(project));
+//    }
+//
+//    @GetMapping("/available-employee")
+//    public ResponseEntity<List<Employee>> listOfAvailableEmployees(List<String> skills){
+//        return ResponseEntity.ok(projectService.capableEmployeeForProjectAndAvailability(skills));
+//    }
 
 }

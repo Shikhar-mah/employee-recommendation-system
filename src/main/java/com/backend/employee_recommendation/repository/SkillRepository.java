@@ -11,4 +11,6 @@ import java.util.UUID;
 public interface SkillRepository extends JpaRepository<Skill, UUID> {
 
 //    Optional<Skill> findByName(String name);
+    Optional<Skill> findBySkillName(String skillName);
+
 }

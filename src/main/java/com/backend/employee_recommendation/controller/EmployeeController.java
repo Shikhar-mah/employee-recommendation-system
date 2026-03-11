@@ -16,20 +16,20 @@ public class EmployeeController {
     @Autowired
     EmployeeService employeeService;
 
-    @PostMapping("/add-employee")
-    public ResponseEntity<Employee> addEmployee(@RequestBody Employee employee){
-        return ResponseEntity.ok(employeeService.addEmployee(employee));
-    }
-
-    @GetMapping("/all-employees")
-    public ResponseEntity<List<Employee>> getAllEmployees(){
-        return ResponseEntity.ok(employeeService.getAllEmployees());
-    }
-
-    @GetMapping("/by-skills")
-    public ResponseEntity<List<Employee>> getEmployeeBySkills(@RequestParam List<String> skills){
-        return ResponseEntity.ok(employeeService.searchEmployee(skills));
-    }
+//    @PostMapping("/add-employee")
+//    public ResponseEntity<Employee> addEmployee(@RequestBody Employee employee){
+//        return ResponseEntity.ok(employeeService.addEmployee(employee));
+//    }
+//
+//    @GetMapping("/all-employees")
+//    public ResponseEntity<List<Employee>> getAllEmployees(){
+//        return ResponseEntity.ok(employeeService.getAllEmployees());
+//    }
+//
+//    @GetMapping("/by-skills")
+//    public ResponseEntity<List<Employee>> getEmployeeBySkills(@RequestParam List<String> skills){
+//        return ResponseEntity.ok(employeeService.searchEmployee(skills));
+//    }
 
 
 
