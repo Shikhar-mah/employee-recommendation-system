@@ -1,0 +1,123 @@
+<directory_structure>
+Employee.java
+EmployeeProjectHistory.java
+EmployeeSkill.java
+Project.java
+ProjectRequiredSkills.java
+Skill.java
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="Employee.java">
+package com.backend.employee_recommendation.model;
+import jakarta.persistence.*;
+import lombok.Data;
+import java.util.List;
+import java.util.UUID;
+@Entity
+@Table(name = "employees")
+@Data
+public class Employee {
+    @Id
+    @GeneratedValue
+    private UUID id;
+    private String empId;
+    private String name;
+    private String email;
+    private String designation;
+    private String experience;
+    @OneToMany(mappedBy = "employee")
+    private List<EmployeeSkill> skills;
+}
+</file>
+
+<file path="EmployeeProjectHistory.java">
+package com.backend.employee_recommendation.model;
+public class EmployeeProjectHistory {
+}
+</file>
+
+<file path="EmployeeSkill.java">
+package com.backend.employee_recommendation.model;
+import jakarta.persistence.*;
+import lombok.Data;
+import java.util.UUID;
+@Entity
+@Table(name = "employee_skills")
+@Data
+public class EmployeeSkill {
+    @Id
+    @GeneratedValue
+    private UUID id;
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
+    @ManyToOne
+    @JoinColumn(name = "skill_id")
+    private Skill skill;
+}
+</file>
+
+<file path="Project.java">
+package com.backend.employee_recommendation.model;
+import jakarta.persistence.*;
+import lombok.Data;
+import java.util.List;
+import java.util.UUID;
+@Entity
+@Table(name = "projects")
+@Data
+public class Project {
+    @Id
+    @GeneratedValue
+    private UUID id;
+    private String name;
+    private String vendorName;
+    @OneToMany(mappedBy = "project")
+    private List<ProjectRequiredSkills> requiredSkills;
+}
+</file>
+
+<file path="ProjectRequiredSkills.java">
+package com.backend.employee_recommendation.model;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
+import java.util.UUID;
+@Entity
+@Table(name = "project_required_skills")
+@Data
+public class ProjectRequiredSkills {
+    @Id
+    @GeneratedValue
+    private UUID id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
+    @ManyToOne
+    @JoinColumn(name = "skill_id")
+    private Skill skill;
+}
+</file>
+
+<file path="Skill.java">
+package com.backend.employee_recommendation.model;
+import jakarta.persistence.*;
+import lombok.Data;
+import java.util.UUID;
+@Entity
+@Table(name = "skill")
+@Data
+public class Skill {
+    @Id
+    @GeneratedValue
+    private UUID id;
+    @Column(unique = true)
+    String skill_name;
+}
+</file>
+
+</files>

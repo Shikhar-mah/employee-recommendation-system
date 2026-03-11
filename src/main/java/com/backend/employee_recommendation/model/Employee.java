@@ -1,61 +1,30 @@
 package com.backend.employee_recommendation.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
+import java.util.UUID;
 
 @Entity
-@Table(
-        name = "employee",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        columnNames = {"empId", "email"}
-                )
-        }
-)
+@Table(name = "employees")
 @Data
 public class Employee {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    Long id;
+    @GeneratedValue
+    private UUID id;
 
-    @NotNull
-    @Pattern(regexp = "^COM\\d{3}$", message = "The Employee Id is in incorrect format. Please refer this format Eg: COM001")
-    String empId;
+    private String empId;
 
-    @NotNull
-    @Pattern(regexp = "^[A-Za-z ]+$", message = "The name must be alphabets only")
-    @Size(min = 3, max = 20)
-    String name;
+    private String name;
 
-    @NotNull
-    @Email(message = "Please enter the correct email")
-//    @Column(name = "email")
-    String email;
+    private String email;
 
-    @NotNull
-    String department;
+    private String designation;
 
-    @NotNull
-    @Pattern(regexp = "\\d{2}", message = "Experience has to be in only numbers")
-    String experience;
+    private int experience;
 
-    @NotNull
-    String designation;
-
-    @ManyToMany(cascade = CascadeType.PERSIST)
-    @JoinTable(
-            name = "employee_skills",
-            joinColumns = @JoinColumn(name = "employee_id"),
-            inverseJoinColumns = @JoinColumn(name = "skill_id")
-    )
-    Set<Skill> skills = new HashSet<Skill>();
-
+    @OneToMany(mappedBy = "employee")
+    private List<EmployeeSkill> skills;
 }
