@@ -3,7 +3,6 @@ package com.backend.employee_recommendation.controller;
 
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
-import com.backend.employee_recommendation.model.EmployeeSkill;
 import com.backend.employee_recommendation.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,15 +40,4 @@ public class EmployeeController {
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok().body("Employee Successfully deleted.");
     }
-
-    /*
-    Not much use for this skill for now in this project. But would be required
-    in real scenarios
-
-    @PostMapping("/employee/{id}/skills")
-    public ResponseEntity<EmployeeSkill> skillAssign(@PathVariable UUID id,@RequestBody String skillName){
-        return ResponseEntity.ok(employeeService.employeeSkillAssignment(id, skillName));
-    }
-
-     */
 }
