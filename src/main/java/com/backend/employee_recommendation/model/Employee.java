@@ -17,9 +17,9 @@ public class Employee {
     @GeneratedValue
     private UUID id;
 
-    @Column(name = "emp_id", unique = true)
-    @NotNull
-    private String empId;
+//    @Column(name = "emp_id", unique = true)
+//    @NotNull
+//    private String empId;
 
     @NotNull
     private String name;

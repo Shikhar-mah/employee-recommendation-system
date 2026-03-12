@@ -29,31 +29,39 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public Employee addEmployee(EmployeeDTO dto) {
 
-        Employee employee = new Employee();
+        //1. Initializing new employee
+        Employee newEmployee = new Employee();
 
-        employee.setName(dto.getName());
-        employee.setEmail(dto.getEmail());
-        employee.setDesignation(dto.getDesignation());
-        employee.setExperience(dto.getExperience());
-//        employee_to_save.setSkills(getListOfEmployeeSkills(dto.getSkills(), employee_to_save));
+        //2. Adding simple fields
+        newEmployee.setName(dto.getName());
+        newEmployee.setEmail(dto.getEmail());
+        newEmployee.setDesignation(dto.getDesignation());
+        newEmployee.setExperience(dto.getExperience());
 
-        //adding skills to employee
+        //3. adding Employee skills field
         List<EmployeeSkill> employeeSkills = new ArrayList<>();
         for(String skillName: dto.getSkills()){
+
+            //fetches the skill if exists or creates a new skill
+            // if not exists
             Skill skill = skillRepository.findBySkillName(skillName)
                     .orElseGet(() -> {
                         Skill newSkill = new Skill(skillName);
                         return skillRepository.save(newSkill);
                     });
 
+            // add that skill to employee skills
             EmployeeSkill es = new EmployeeSkill();
-            es.setEmployee(employee);
+            es.setEmployee(newEmployee);
             es.setSkill(skill);
             employeeSkills.add(es);
         }
 
-        employee.setSkills(employeeSkills);
-        return employeeRepository.save(employee);
+        //4. Adding Employee skills to the new employee
+        newEmployee.setSkills(employeeSkills);
+
+        //5. Saving the new employee
+        return employeeRepository.save(newEmployee);
     }
 
     //Fetching the entire list of employee
@@ -107,25 +115,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.deleteById(employeeId);
     }
 
-    @Override
-    public EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName) {
-
-        //fetching employee and skills by ids
-        Employee employee = employeeRepository.findById(employeeId).get();
-        Skill skill = skillRepository.findBySkillName(skillName).get();
-
-        //creating a new object employee skill object
-        EmployeeSkill employeeSkill = new EmployeeSkill();
-
-        //Setting the values for employee skills
-        employeeSkill.setEmployee(employee);
-        employeeSkill.setSkill(skill);
-
-        return employeeSkillRepository.save(employeeSkill);
-    }
-
-
-    // Operations apart from CRUD and business logic
+    //****************** ADDITIONAL FUNCTION REQUIREMENTS ************//
+    //FOR ABOVE OPERATIONS
 
     // Adding new skills to the old skills list
     private List<EmployeeSkill> updatedSkills(Employee employee, List<EmployeeSkill> newSkills, List<EmployeeSkill> oldSkills) {
@@ -151,17 +142,32 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         //create a list of Employee Skills
         List<EmployeeSkill> list_of_emp_skills = new ArrayList<>();
-
-
-
-
-
-
-
-
         return null;
     }
 
+    //*********************************************************************//
+
+
+    /*
+    ****************** ADDITIONAL FUNCTIONALITIES ******************
+    Adding one skill in case needed. Not much use in this project for now.
+    @Override
+    public EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName) {
+
+        //fetching employee and skills by ids
+        Employee employee = employeeRepository.findById(employeeId).get();
+        Skill skill = skillRepository.findBySkillName(skillName).get();
+
+        //creating a new object employee skill object
+        EmployeeSkill employeeSkill = new EmployeeSkill();
+
+        //Setting the values for employee skills
+        employeeSkill.setEmployee(employee);
+        employeeSkill.setSkill(skill);
+
+        return employeeSkillRepository.save(employeeSkill);
+    }
+     */
 
 
 

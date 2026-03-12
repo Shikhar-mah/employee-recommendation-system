@@ -3,6 +3,7 @@ package com.backend.employee_recommendation.controller;
 
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
+import com.backend.employee_recommendation.model.EmployeeSkill;
 import com.backend.employee_recommendation.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,26 +24,31 @@ public class EmployeeController {
     public ResponseEntity<Employee> addEmployee(@Valid @RequestBody EmployeeDTO employee){
         return ResponseEntity.ok(employeeService.addEmployee(employee));
     }
-//
+
     @GetMapping("/all-employees")
     public ResponseEntity<List<Employee>> getAllEmployees(){
         return ResponseEntity.ok(employeeService.fetchEmployeeList());
     }
 
     @PutMapping("/employee/{id}")
-    public ResponseEntity<Employee> updateEmployee(@PathVariable UUID empId, @Valid @RequestBody EmployeeDTO employee){
-        return ResponseEntity.ok(employeeService.updateEmployee(employee, empId));
+    public ResponseEntity<Employee> updateEmployee(@PathVariable UUID id, @Valid @RequestBody EmployeeDTO employee){
+        return ResponseEntity.ok(employeeService.updateEmployee(employee, id));
     }
 
+    @DeleteMapping("/employee-delete/{id}")
+    public ResponseEntity<String> deleteEmployee(@PathVariable UUID id){
+        employeeService.deleteEmployee(id);
+        return ResponseEntity.ok().body("User Successfully deleted.");
+    }
 
-//
-//    @GetMapping("/by-skills")
-//    public ResponseEntity<List<Employee>> getEmployeeBySkills(@RequestParam List<String> skills){
-//        return ResponseEntity.ok(employeeService.searchEmployee(skills));
-//    }
+    /*
+    Not much use for this skill for now in this project. But would be required
+    in real scenarios
 
+    @PostMapping("/employee/{id}/skills")
+    public ResponseEntity<EmployeeSkill> skillAssign(@PathVariable UUID id,@RequestBody String skillName){
+        return ResponseEntity.ok(employeeService.employeeSkillAssignment(id, skillName));
+    }
 
-
-
-
+     */
 }

@@ -13,5 +13,10 @@ public interface EmployeeService {
     List<Employee> fetchEmployeeList();
     Employee updateEmployee(EmployeeDTO employee, UUID employeeId);
     void deleteEmployee(UUID employeeId);
+
+    /* Functions not needed for now
+
     EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName);
+
+     */
 }

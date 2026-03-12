@@ -13,4 +13,6 @@ public class ProjectDTO {
     private UUID id;
     private String name;
     private String vendorName;
+    private String email;
+    private List<String> requiredSkills;
 }
