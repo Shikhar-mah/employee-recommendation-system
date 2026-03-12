@@ -11,11 +11,12 @@ import java.util.UUID;
 
 @Data
 public class EmployeeDTO {
-
+    private String empId;
     private String name;
     private String email;
     private String designation;
     private int experience;
-    private List<String> skills;
+    private boolean available;
+    private List<SkillProficiency> skills;
 
 }

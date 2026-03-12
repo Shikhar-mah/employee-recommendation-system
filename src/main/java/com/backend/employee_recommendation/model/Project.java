@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,6 +18,9 @@ public class Project {
     @GeneratedValue
     private UUID id;
 
+    @Column(name = "proj_id", unique = true)
+    private String projectId;
+
     @NotNull
     private String name;
 
@@ -25,6 +30,11 @@ public class Project {
     @Email
     private String vendorEmail;
 
-    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY)
+    private LocalDate startDate;
+    private LocalDate endDate;
+
+    private Priority priority;
+
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<ProjectRequiredSkills> requiredSkills;
 }

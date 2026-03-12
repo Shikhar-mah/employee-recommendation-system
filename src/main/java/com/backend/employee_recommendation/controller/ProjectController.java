@@ -18,7 +18,8 @@ public class ProjectController {
 
     @Autowired
     ProjectService projectService;
-//
+
+    //upgrade - display through an dto class
     @PostMapping("/add-project")
     public ResponseEntity<Project> addProject(@RequestBody ProjectDTO project){
         return ResponseEntity.ok(projectService.addProject(project));

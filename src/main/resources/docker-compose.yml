@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16 # Use a specific version, e.g., 14.7
+    image: postgres:14.7 # Use a specific version, e.g., 14.7
     container_name: postgres_container
     environment:
       POSTGRES_DB: companydb

@@ -24,6 +24,9 @@ public class Employee {
     @NotNull
     private String name;
 
+    @Column(name = "emp_id", unique = true)
+    private String empId;
+
     @NotNull
     @Email
     private String email;
@@ -31,6 +34,8 @@ public class Employee {
     private String designation;
 
     private int experience;
+
+    private boolean available;
 
     @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EmployeeSkill> skills;

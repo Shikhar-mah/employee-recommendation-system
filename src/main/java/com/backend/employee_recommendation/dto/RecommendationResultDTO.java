@@ -10,6 +10,7 @@ public class RecommendationResultDTO {
 
     private UUID employeeId;
     private String employeeName;
+    private int rank;
     private int score;
     private List<String> matchedSkills;
     private String explanation;

@@ -23,4 +23,7 @@ public class EmployeeSkill {
     @ManyToOne
     @JoinColumn(name = "skill_id")
     private Skill skill;
+
+    @Enumerated(EnumType.STRING)
+    private ProficiencyLevel proficiency;
 }

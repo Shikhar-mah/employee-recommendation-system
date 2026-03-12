@@ -1,19 +1,18 @@
 package com.backend.employee_recommendation.service;
 
 import com.backend.employee_recommendation.dto.ProjectDTO;
+import com.backend.employee_recommendation.dto.RequiredSkillDTO;
 import com.backend.employee_recommendation.model.Project;
 import com.backend.employee_recommendation.model.ProjectRequiredSkills;
 import com.backend.employee_recommendation.model.Skill;
 import com.backend.employee_recommendation.repository.ProjectRepository;
 import com.backend.employee_recommendation.repository.ProjectRequiredSkillsRepository;
 import com.backend.employee_recommendation.repository.SkillRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,37 +29,30 @@ public class ProjectServiceImpl implements ProjectService{
 
 
     @Override
+    @Transactional
     public Project addProject(ProjectDTO dto) {
+        Project project = new Project();
+        project.setProjectId(dto.getProjectId());
+        project.setName(dto.getName());
+        project.setVendorName(dto.getVendorName());
+        project.setVendorEmail(dto.getEmail());
+        project.setStartDate(dto.getStartDate());
+        project.setEndDate(dto.getEndDate());
+        project.setPriority(dto.getPriority());
 
-        //1. Initialize new Project
-        Project newProject = new Project();
-
-        //2. Add simple details
-        newProject.setName(dto.getName());
-        newProject.setVendorName(dto.getVendorName());
-        newProject.setVendorEmail(dto.getEmail());
-
-        //3. Adding skills required for project
-        List<ProjectRequiredSkills> projectRequiredSkills = new ArrayList<>();
-        for(String skillName: dto.getRequiredSkills()){
-
-            Skill skill = skillRepository.findBySkillName(skillName)
-                    .orElseGet(() -> {
-                        Skill newSkill = new Skill(skillName);
-                        return skillRepository.save(newSkill);
-                    });
+        List<ProjectRequiredSkills> requiredSkills = new ArrayList<>();
+        for (RequiredSkillDTO rs : dto.getRequiredSkills()) {
+            Skill skill = skillRepository.findBySkillName(rs.getSkillName())
+                    .orElseGet(() -> skillRepository.save(new Skill(rs.getSkillName())));
 
             ProjectRequiredSkills prs = new ProjectRequiredSkills();
-            prs.setProject(newProject);
+            prs.setProject(project);
             prs.setSkill(skill);
-            projectRequiredSkills.add(prs);
+            prs.setRequiredProficiency(rs.getRequiredProficiency());   // enum
+            requiredSkills.add(prs);
         }
-
-        //4. Adding project required skill to new project
-        newProject.setRequiredSkills(projectRequiredSkills);
-
-        //5. saving the new project
-        return projectRepository.save(newProject);
+        project.setRequiredSkills(requiredSkills);
+        return projectRepository.save(project);
     }
 
     @Override
@@ -69,41 +61,57 @@ public class ProjectServiceImpl implements ProjectService{
     }
 
     @Override
+    @Transactional
     public Project updateProject(ProjectDTO dto, UUID projectId) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
 
-        //1. Fetch the project require for update
-        Project project_to_update = projectRepository.findById(projectId)
-                        .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
+        project.setProjectId(dto.getProjectId());
+        project.setName(dto.getName());
+        project.setVendorName(dto.getVendorName());
+        project.setVendorEmail(dto.getEmail());
+        project.setStartDate(dto.getStartDate());
+        project.setEndDate(dto.getEndDate());
+        project.setPriority(dto.getPriority());
 
-        //2. update simple details
-        project_to_update.setName(dto.getName());
-        project_to_update.setVendorName(dto.getVendorName());
-        project_to_update.setVendorEmail(dto.getEmail());
+        // Build map of existing required skills
+        Map<String, ProjectRequiredSkills> existingSkillMap = project.getRequiredSkills().stream()
+                .collect(Collectors.toMap(
+                        prs -> prs.getSkill().getSkillName().toLowerCase(),
+                        prs -> prs
+                ));
 
-        //3. Get current skills required for the project
-        Set<String> currentSkillNames = project_to_update.getRequiredSkills().stream()
-                .map(prs -> prs.getSkill().getSkillName())
-                .collect(Collectors.toSet());
+        Set<String> processedSkillNames = new HashSet<>();
+        List<ProjectRequiredSkills> updatedSkills = new ArrayList<>();
 
-        //4. Add new skills required from DTO
-        for(String skillName: dto.getRequiredSkills()){
-            String normalized = skillName.toLowerCase();
-            if(!(currentSkillNames.contains(normalized))){
-                Skill skill = skillRepository.findBySkillName(skillName)
-                        .orElseGet(() -> {
-                            Skill newSkill = new Skill(skillName);
-                            return skillRepository.save(newSkill);
-                        });
+        for (RequiredSkillDTO rs : dto.getRequiredSkills()) {
+            String skillName = rs.getSkillName();
+            String key = skillName.toLowerCase();
+            processedSkillNames.add(key);
 
+            Skill skill = skillRepository.findBySkillName(skillName)
+                    .orElseGet(() -> skillRepository.save(new Skill(skillName)));
+
+            ProjectRequiredSkills existing = existingSkillMap.get(key);
+            if (existing != null) {
+                existing.setRequiredProficiency(rs.getRequiredProficiency());
+                updatedSkills.add(existing);
+            } else {
                 ProjectRequiredSkills prs = new ProjectRequiredSkills();
-                prs.setProject(project_to_update);
+                prs.setProject(project);
                 prs.setSkill(skill);
-                project_to_update.getRequiredSkills().add(prs);
+                prs.setRequiredProficiency(rs.getRequiredProficiency());
+                updatedSkills.add(prs);
             }
         }
 
-        //5. save
-        return projectRepository.save(project_to_update);
+        // Remove skills no longer present
+        project.getRequiredSkills().removeIf(prs -> !processedSkillNames.contains(
+                prs.getSkill().getSkillName().toLowerCase()));
+
+        project.getRequiredSkills().addAll(updatedSkills);
+
+        return projectRepository.save(project);
     }
 
     @Override

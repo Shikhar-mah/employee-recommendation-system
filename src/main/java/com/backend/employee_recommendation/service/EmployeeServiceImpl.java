@@ -1,12 +1,14 @@
 package com.backend.employee_recommendation.service;
 
 import com.backend.employee_recommendation.dto.EmployeeDTO;
+import com.backend.employee_recommendation.dto.SkillProficiency;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.model.EmployeeSkill;
 import com.backend.employee_recommendation.model.Skill;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
 import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
 import com.backend.employee_recommendation.repository.SkillRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,41 +29,29 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //Adding a new employee
     @Override
+    @Transactional
     public Employee addEmployee(EmployeeDTO dto) {
+        Employee employee = new Employee();
+        employee.setEmpId(dto.getEmpId());
+        employee.setName(dto.getName());
+        employee.setEmail(dto.getEmail());
+        employee.setDesignation(dto.getDesignation());
+        employee.setExperience(dto.getExperience());
+        employee.setAvailable(dto.isAvailable());
 
-        //1. Initializing new employee
-        Employee newEmployee = new Employee();
-
-        //2. Adding simple fields
-        newEmployee.setName(dto.getName());
-        newEmployee.setEmail(dto.getEmail());
-        newEmployee.setDesignation(dto.getDesignation());
-        newEmployee.setExperience(dto.getExperience());
-
-        //3. adding Employee skills field
         List<EmployeeSkill> employeeSkills = new ArrayList<>();
-        for(String skillName: dto.getSkills()){
+        for (SkillProficiency sp : dto.getSkills()) {
+            Skill skill = skillRepository.findBySkillName(sp.getSkillName())
+                    .orElseGet(() -> skillRepository.save(new Skill(sp.getSkillName())));
 
-            //fetches the skill if exists or creates a new skill
-            // if not exists
-            Skill skill = skillRepository.findBySkillName(skillName)
-                    .orElseGet(() -> {
-                        Skill newSkill = new Skill(skillName);
-                        return skillRepository.save(newSkill);
-                    });
-
-            // add that skill to employee skills
             EmployeeSkill es = new EmployeeSkill();
-            es.setEmployee(newEmployee);
+            es.setEmployee(employee);
             es.setSkill(skill);
+            es.setProficiency(sp.getProficiency());   // enum: BEGINNER/INTERMEDIATE/ADVANCED
             employeeSkills.add(es);
         }
-
-        //4. Adding Employee skills to the new employee
-        newEmployee.setSkills(employeeSkills);
-
-        //5. Saving the new employee
-        return employeeRepository.save(newEmployee);
+        employee.setSkills(employeeSkills);
+        return employeeRepository.save(employee);
     }
 
     //Fetching the entire list of employee
@@ -73,42 +63,56 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     // Updating the existing employee details
     @Override
+    @Transactional
     public Employee updateEmployee(EmployeeDTO dto, UUID employeeId) {
-
-        //1. Fetch the employee by id
-        Employee employee_to_update = employeeRepository.findById(employeeId)
+        Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new RuntimeException("Employee not found with id: " + employeeId));
 
-        //2. Update the fields
-        employee_to_update.setName(dto.getName());
-        employee_to_update.setEmail(dto.getEmail());
-        employee_to_update.setDesignation(dto.getDesignation());
-        employee_to_update.setExperience(dto.getExperience());
+        // Update simple fields
+        employee.setEmpId(dto.getEmpId());
+        employee.setName(dto.getName());
+        employee.setEmail(dto.getEmail());
+        employee.setDesignation(dto.getDesignation());
+        employee.setExperience(dto.getExperience());
+        employee.setAvailable(dto.isAvailable());
 
-        //3. Get Current skills for fast lookup
-        Set<String> currentSkillNames = employee_to_update.getSkills().stream()
-                .map(es -> es.getSkill().getSkillName().toLowerCase())
-                .collect(Collectors.toSet());
+        // Build map of existing skills for quick lookup
+        Map<String, EmployeeSkill> existingSkillMap = employee.getSkills().stream()
+                .collect(Collectors.toMap(
+                        es -> es.getSkill().getSkillName().toLowerCase(),
+                        es -> es
+                ));
 
-        //4. Add new skills from DTO that were not present earlier
-        for(String skillName: dto.getSkills()) {
-            String normalized = skillName.toLowerCase();
-            if (!(currentSkillNames.contains(normalized))) {
-                Skill skill = skillRepository.findBySkillName(skillName)
-                        .orElseGet(() -> {
-                            Skill newSkill = new Skill(skillName);
-                            return skillRepository.save(newSkill);
-                        });
+        Set<String> processedSkillNames = new HashSet<>();
+        List<EmployeeSkill> updatedSkills = new ArrayList<>();
 
-                // Create the association
+        for (SkillProficiency sp : dto.getSkills()) {
+            String skillName = sp.getSkillName();
+            String key = skillName.toLowerCase();
+            processedSkillNames.add(key);
+
+            Skill skill = skillRepository.findBySkillName(skillName)
+                    .orElseGet(() -> skillRepository.save(new Skill(skillName)));
+
+            EmployeeSkill existing = existingSkillMap.get(key);
+            if (existing != null) {
+                // Update proficiency of existing skill
+                existing.setProficiency(sp.getProficiency());
+                updatedSkills.add(existing);
+            } else {
+                // Create new association
                 EmployeeSkill es = new EmployeeSkill();
-                es.setEmployee(employee_to_update);
+                es.setEmployee(employee);
                 es.setSkill(skill);
-                employee_to_update.getSkills().add(es);
+                es.setProficiency(sp.getProficiency());
+                updatedSkills.add(es);
             }
         }
-        //5. Save
-        return employeeRepository.save(employee_to_update);
+
+        // Add/update the processed skills (avoid duplicates)
+        employee.getSkills().addAll(updatedSkills);
+
+        return employeeRepository.save(employee);
     }
 
     @Override

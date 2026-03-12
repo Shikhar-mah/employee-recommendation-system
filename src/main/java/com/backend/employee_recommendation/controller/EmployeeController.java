@@ -20,6 +20,7 @@ public class EmployeeController {
     @Autowired
     EmployeeService employeeService;
 
+    //further improvements, display only employee dto
     @PostMapping("/add-employee")
     public ResponseEntity<Employee> addEmployee(@Valid @RequestBody EmployeeDTO employee){
         return ResponseEntity.ok(employeeService.addEmployee(employee));
