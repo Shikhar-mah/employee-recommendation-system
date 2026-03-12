@@ -1,6 +1,6 @@
 package com.backend.employee_recommendation.service;
 
-import com.backend.employee_recommendation.dto.EmployeeScore;
+import com.backend.employee_recommendation.dto.RecommendationResultDTO;
 import com.backend.employee_recommendation.model.*;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
 import com.backend.employee_recommendation.repository.ProjectRepository;
@@ -24,107 +24,67 @@ public class RecommendationServiceImpl implements RecommendationService {
     EmployeeRepository employeeRepository;
 
     @Override
-    public void recommendationAlgorithm(UUID projectId) {
+    public List<RecommendationResultDTO> recommendationAlgorithm(UUID projectId) {
 
-        //fetch project using project id
-        Project project = projectRepository.findById(projectId).get();
+        //1. fetch project using project id
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
 
-        //fetch the list of all the required skills for the given project id
+        //2. fetch the list of all the required skills for the given project id
         List<ProjectRequiredSkills> requiredSkillsList = projectRequiredSkillsRepository.findByProjectId(projectId);
 
-        //fetch the list of all employees
-        List<Employee> allEmployees = employeeRepository.findAll();
-
-        //for each employee get the score
-        List<EmployeeScore> scoredEmployees = new ArrayList<>();
-        for (Employee employee: allEmployees){
-            int score = get_score(employee, requiredSkillsList);
-            scoredEmployees.add(new EmployeeScore(employee, score));
-        }
-
-        scoredEmployees.sort((a, b) -> Integer.compare(b.getScore(), a.getScore()));
-    }
-
-    @Override
-    public SortedMap<Integer, Employee> rankedEmployees() {
-        return null;
-    }
-
-
-    //Functions to help above operations
-
-    // calculating the score for each employee
-    int get_score(Employee employee, List<ProjectRequiredSkills> skills_required_for_project){
-
-        //initialize the score
-        int score = 0;
-
-        //fetch the list of skills for each employee
-        List<EmployeeSkill> employeeSkills = employee.getSkills();
-
-        // using streams to convert skills required from ProjectRequiredSkills to
-        // set in order to reduce the time complexity
-        // 1. firstly it streams the data
-        // 2. Maps each skill to a specific skill name
-        // 3. using the Collectors to convert into a set
-        Set<String> projectSkillSet = skills_required_for_project.stream()
-                .map(skill -> skill.getSkill().getSkillName().toLowerCase())
+        // use set for faster operations
+        Set<String> requiredSkillNames = requiredSkillsList.stream()
+                .map(prs -> prs.getSkill().getSkillName().toLowerCase())
                 .collect(Collectors.toSet());
 
-        //calculate skill match
-        int skillCount = 0;
-        int skillScore = 0;
-        for(EmployeeSkill employeeSkill: employeeSkills){
+        //3. fetch the list of all employees
+        List<Employee> allEmployees = employeeRepository.findAll();
+        List<RecommendationResultDTO> results = new ArrayList<>();
 
-            if(skill_is_present(employeeSkill.getSkill().getSkillName(), projectSkillSet)){
-                skillCount++;
-            }
+        //for each employee get the score
+        for (Employee employee: allEmployees){
+            // Get employee's skill names
+            List<String> employeeSkillNames = employee.getSkills().stream()
+                    .map(es -> es.getSkill().getSkillName())
+                    .collect(Collectors.toList());
+
+            // Find matched skills
+            List<String> matchedSkills = employeeSkillNames.stream()
+                    .filter(skill -> requiredSkillNames.contains(skill.toLowerCase()))
+                    .collect(Collectors.toList());
+
+            int skillCount = matchedSkills.size();
+            int expScore = employee.getExperience();
+            int designationScore = getDesignationPoints(employee.getDesignation());
+            int totalScore = skillCount + expScore + designationScore;
+
+
+            //Build DTO
+            RecommendationResultDTO dto = new RecommendationResultDTO();
+            dto.setEmployeeId(employee.getId());
+            dto.setEmployeeName(employee.getName());
+            dto.setScore(totalScore);
+            dto.setMatchedSkills(matchedSkills);
+            dto.setExplanation(skillCount + " matching skills, " + expScore + " years experience, " + employee.getDesignation());
+            results.add(dto);
+
         }
-        skillScore = (skillCount*1);
-
-        //calculate experience score
-        int expScore = (employee.getExperience())*1;
-
-        //calculate designation score
-        int designationPoints = 0;
-        switch (employee.getDesignation().toLowerCase()) {
-
-            case "intern":
-                designationPoints = 1;
-                break;
-
-            case "junior developer":
-                designationPoints = 2;
-                break;
-
-            case "software developer":
-                designationPoints = 3;
-                break;
-
-            case "senior developer":
-                designationPoints = 4;
-                break;
-
-            case "tech lead":
-                designationPoints = 5;
-                break;
-
-            case "engineering manager":
-                designationPoints = 6;
-                break;
-
-            default:
-                designationPoints = 0;
-        }
-
-        //computing final score
-        score = skillScore + expScore + designationPoints;
-
-        return score;
+        results.sort((a, b) -> Integer.compare(b.getScore(), a.getScore()));
+        return results;
     }
 
-    // if the employee has the skill that is required for the project
-    boolean skill_is_present(String skill_to_check, Set<String> projectSkillSet){
-        return projectSkillSet.contains(skill_to_check.toLowerCase());
+    //Get the score for the designation
+    private int getDesignationPoints(String designation) {
+        if (designation == null) return 0;
+        switch (designation.toLowerCase()) {
+            case "intern":               return 1;
+            case "junior developer":      return 2;
+            case "software developer":    return 3;
+            case "senior developer":      return 4;
+            case "tech lead":             return 5;
+            case "engineering manager":   return 6;
+            default:                      return 0;
+        }
     }
 }

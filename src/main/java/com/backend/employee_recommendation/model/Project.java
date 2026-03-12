@@ -23,7 +23,6 @@ public class Project {
     private String vendorName;
 
     @Email
-    @Column(unique = true)
     private String vendorEmail;
 
     @OneToMany(mappedBy = "project", fetch = FetchType.LAZY)

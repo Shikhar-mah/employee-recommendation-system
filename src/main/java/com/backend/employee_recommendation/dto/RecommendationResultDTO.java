@@ -14,15 +14,10 @@ public class RecommendationResultDTO {
     private List<String> matchedSkills;
     private String explanation;
 
-    void setExplanation(int skillCount, int experience, String designation){
-        this.explanation =
-                skillCount + " matching skills, " +
-                experience + " years experience, " +
-                designation;
-    }
-
-
-
-
-
+//    void setExplanation(int skillCount, int experience, String designation){
+//        this.explanation =
+//                skillCount + " matching skills, " +
+//                experience + " years experience, " +
+//                designation;
+//    }
 }

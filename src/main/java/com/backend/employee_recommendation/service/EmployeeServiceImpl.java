@@ -65,6 +65,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     //Fetching the entire list of employee
+    //further improvements (display through dto)
     @Override
     public List<Employee> fetchEmployeeList() {
         return (List<Employee>) employeeRepository.findAll();

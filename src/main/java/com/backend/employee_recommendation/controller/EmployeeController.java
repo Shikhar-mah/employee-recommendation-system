@@ -30,7 +30,7 @@ public class EmployeeController {
         return ResponseEntity.ok(employeeService.fetchEmployeeList());
     }
 
-    @PutMapping("/employee/{id}")
+    @PutMapping("/update-employee/{id}")
     public ResponseEntity<Employee> updateEmployee(@PathVariable UUID id, @Valid @RequestBody EmployeeDTO employee){
         return ResponseEntity.ok(employeeService.updateEmployee(employee, id));
     }
@@ -38,7 +38,7 @@ public class EmployeeController {
     @DeleteMapping("/employee-delete/{id}")
     public ResponseEntity<String> deleteEmployee(@PathVariable UUID id){
         employeeService.deleteEmployee(id);
-        return ResponseEntity.ok().body("User Successfully deleted.");
+        return ResponseEntity.ok().body("Employee Successfully deleted.");
     }
 
     /*
