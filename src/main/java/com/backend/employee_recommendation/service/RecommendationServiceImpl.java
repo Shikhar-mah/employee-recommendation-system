@@ -97,7 +97,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
             // Build DTO
             RecommendationResultDTO dto = new RecommendationResultDTO();
-            dto.setEmployeeId(employee.getId());
+            dto.setEmployeeId(employee.getEmpId());
             dto.setEmployeeName(employee.getName());
             dto.setScore(normalizedScore);
             dto.setMatchedSkills(matchedSkills);
@@ -108,8 +108,9 @@ public class RecommendationServiceImpl implements RecommendationService {
                     employee.getExperience(),
                     employee.getDesignation()
             ));
-
-            results.add(dto);
+            if(!(dto.getMatchedSkills().isEmpty())){
+                results.add(dto);
+            }
         }
 
         // 6. Sort descending by score
