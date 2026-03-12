@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -57,21 +58,47 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //Fetching the entire list of employee
     @Override
-    public List<Employee> fetchEmployeeList(Employee employee) {
+    public List<Employee> fetchEmployeeList() {
         return (List<Employee>) employeeRepository.findAll();
     }
 
     // Updating the existing employee details
     @Override
-    public Employee updateEmployee(Employee employee, UUID employeeId) {
-        //Initializing a new employee data class
-        Employee employee_to_update = employeeRepository.findById(employeeId).get();
+    public Employee updateEmployee(EmployeeDTO dto, UUID employeeId) {
 
-        employee_to_update.setEmail(employee.getEmail());
-        employee_to_update.setDesignation(employee.getDesignation());
-        employee_to_update.setExperience(employee.getExperience());
-        employee_to_update.setSkills(updatedSkills(employee_to_update, employee.getSkills(), employee_to_update.getSkills()));
+        //1. Fetch the employee by id
+        Employee employee_to_update = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + employeeId));
 
+        //2. Update the fields
+        employee_to_update.setName(dto.getName());
+        employee_to_update.setEmail(dto.getEmail());
+        employee_to_update.setDesignation(dto.getDesignation());
+        employee_to_update.setExperience(dto.getExperience());
+
+        //3. Get Current skills for fast lookup
+        Set<String> currentSkillNames = employee_to_update.getSkills().stream()
+                .map(es -> es.getSkill().getSkillName().toLowerCase())
+                .collect(Collectors.toSet());
+
+        //4. Add new skills from DTO that were not present earlier
+        for(String skillName: dto.getSkills()) {
+            String normalized = skillName.toLowerCase();
+            if (!(currentSkillNames.contains(normalized))) {
+                Skill skill = skillRepository.findBySkillName(skillName)
+                        .orElseGet(() -> {
+                            Skill newSkill = new Skill(skillName);
+                            return skillRepository.save(newSkill);
+                        });
+
+                // Create the association
+                EmployeeSkill es = new EmployeeSkill();
+                es.setEmployee(employee_to_update);
+                es.setSkill(skill);
+                employee_to_update.getSkills().add(es);
+            }
+        }
+        //5. Save
         return employeeRepository.save(employee_to_update);
     }
 

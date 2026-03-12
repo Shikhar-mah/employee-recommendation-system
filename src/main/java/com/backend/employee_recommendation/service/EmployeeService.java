@@ -10,8 +10,8 @@ import java.util.UUID;
 //@Service
 public interface EmployeeService {
     Employee addEmployee(EmployeeDTO employee);
-    List<Employee> fetchEmployeeList(Employee employee);
-    Employee updateEmployee(Employee employee, UUID employeeId);
+    List<Employee> fetchEmployeeList();
+    Employee updateEmployee(EmployeeDTO employee, UUID employeeId);
     void deleteEmployee(UUID employeeId);
     EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName);
 }
