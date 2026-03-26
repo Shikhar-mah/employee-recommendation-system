@@ -131,6 +131,17 @@ Controller Layer → Service Layer → Repository Layer → Database
 
 ---
 
+## Render Deployement Link
+* The project is deployed on render. Find the link below:
+  ```
+  https://employee-recommendation-system-8d7e.onrender.com
+  ```
+* Pair it up with `/swagger-ui.html` to get the swagger documentation.
+  ```
+  https://employee-recommendation-system-8d7e.onrender.com/swagger-ui.html
+  ```
+---
+
 ## 📂 Project Structure Overview
 
 The project is organized into logical layers and components: 
