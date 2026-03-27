@@ -31,26 +31,33 @@ public class RecommendationServiceImpl implements RecommendationService {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
 
+        // extract required skills
         List<ProjectRequiredSkills> requiredSkillsList = project.getRequiredSkills(); // already loaded
         int numberOfRequiredSkills = requiredSkillsList.size();
 
         // 2. Get project priority and compute its weight
+        // reference different priority weights from function below
         Priority priority = project.getPriority();
         double priorityWeight = getPriorityWeight(priority);
 
         // 3. Build a map: skillName (lowercase) -> required proficiency level
+        // converts into map for faster lookup
+        // skill name -> proficiency level required for the project
         Map<String, ProficiencyLevel> requiredSkillMap = requiredSkillsList.stream()
                 .collect(Collectors.toMap(
                         prs -> prs.getSkill().getSkillName().toLowerCase(),
                         ProjectRequiredSkills::getRequiredProficiency
                 ));
 
-        // 4. Fetch all employees (both available and unavailable; availability gives bonus)
+        // 4. Fetch all employees
         List<Employee> allEmployees = employeeRepository.findAll();
 
+        // Preparing a result container to store final ranked employees
         List<RecommendationResultDTO> results = new ArrayList<>();
 
         // 5. Compute raw and normalized score for each employee
+        // loop through employees and build an employee skill map
+        // employee skill -> proficiency of emoployee
         for (Employee employee : allEmployees) {
             // Employee's skills map: skillName (lowercase) -> proficiency level
             Map<String, ProficiencyLevel> employeeSkillMap = employee.getSkills().stream()
@@ -59,10 +66,77 @@ public class RecommendationServiceImpl implements RecommendationService {
                             EmployeeSkill::getProficiency
                     ));
 
-            // --- Skill match raw score (weighted by priority) ---
+            // Skill match raw score (weighted by priority)
+            // initialize score
+
+            /*
+             * Recommendation Algorithm – Explanation
+             *
+             * This method evaluates how suitable each employee is for a given project
+             * and assigns them a score out of 100, followed by a rank.
+             *
+             * The process works in the following steps:
+             *
+             * 1. Understanding Project Needs
+             *    - The system first looks at the project’s required skills and its priority level.
+             *    - Priority (Low, Medium, High) determines how important skill matching is.
+             *
+             * 2. Comparing Employee Skills
+             *    - Each employee’s skills are compared with the project’s required skills.
+             *    - If an employee has a required skill, they receive points based on their proficiency:
+             *        Beginner → 1 point
+             *        Intermediate → 2 points
+             *        Advanced → 3 points
+             *    - These points are multiplied by the project’s priority weight
+             *      (higher priority → higher impact of skills).
+             *
+             * 3. Adding Additional Factors
+             *    Each employee receives extra points based on:
+             *    - Availability:
+             *        Available → +10 points
+             *        Not available → +0 points
+             *
+             *    - Experience:
+             *        Number of years worked (maximum counted = 15 years)
+             *
+             *    - Designation (Job Role):
+             *        Higher roles (e.g., Manager, Tech Lead) receive more points,
+             *        up to a maximum of 6.
+             *
+             * 4. Calculating Total Score
+             *    - All points (skills + availability + experience + designation) are added together.
+             *
+             * 5. Normalizing the Score (Scaling to 100)
+             *    - Since different projects may have different numbers of required skills,
+             *      the total score is converted into a percentage out of 100.
+             *    - This ensures fair comparison across all employees.
+             *
+             *      Formula:
+             *          Final Score = (Employee Score / Maximum Possible Score) × 100
+             *
+             * 6. Filtering Employees
+             *    - Employees who do not match any required skills are excluded.
+             *
+             * 7. Ranking Employees
+             *    - Employees are sorted from the highest score to lowest.
+             *    - Rank is assigned based on position in the sorted list:
+             *        Highest score → Rank 1
+             *        Next → Rank 2, and so on.
+             *
+             * Summary:
+             *    The algorithm ensures that employees are ranked based on a balanced combination of:
+             *    - Skill match (most important factor)
+             *    - Availability
+             *    - Experience
+             *    - Job role
+             *
+             *    The final result is a ranked list of employees best suited for the project.
+             */
+
             double skillRaw = 0.0;
             List<String> matchedSkills = new ArrayList<>();
 
+            // loop through the required skill map for comparing skills
             for (Map.Entry<String, ProficiencyLevel> reqEntry : requiredSkillMap.entrySet()) {
                 String skillName = reqEntry.getKey();
                 ProficiencyLevel requiredLevel = reqEntry.getValue(); // not directly used in raw, but we use employee's level
@@ -130,7 +204,7 @@ public class RecommendationServiceImpl implements RecommendationService {
         if (level == null) return 0;
         switch (level) {
             case BEGINNER:      return 1;
-            case INTERMEDIATE:  return 2;   // note: typo in enum, but keeping as is
+            case INTERMEDIATE:  return 2;
             case ADVANCED:      return 3;
             default:            return 0;
         }

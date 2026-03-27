@@ -34,3 +34,5 @@ build/
 
 ### My files ###
 entity_classes.txt
+.env
+codebase.txt
