@@ -3,7 +3,6 @@ spring:
     name: employee-recommendation
   datasource:
     url: jdbc:postgresql://localhost:5432/companydb
-#    driver-class-name: org.postgresql.Driver
     username: root
     password: root
 
