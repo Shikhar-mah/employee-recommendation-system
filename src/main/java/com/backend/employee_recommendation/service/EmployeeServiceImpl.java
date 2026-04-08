@@ -10,6 +10,9 @@ import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
 import com.backend.employee_recommendation.repository.SkillRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -27,6 +30,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     EmployeeSkillRepository employeeSkillRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     //Adding a new employee
     @Override
     @Transactional
@@ -35,6 +41,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setEmpId(dto.getEmpId());
         employee.setName(dto.getName());
         employee.setEmail(dto.getEmail());
+        employee.setPassword(passwordEncoder.encode(dto.getPassword()));
         employee.setDesignation(dto.getDesignation());
         employee.setExperience(dto.getExperience());
         employee.setAvailable(dto.isAvailable());

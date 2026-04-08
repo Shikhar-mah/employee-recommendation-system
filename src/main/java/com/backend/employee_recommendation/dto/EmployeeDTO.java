@@ -14,6 +14,7 @@ public class EmployeeDTO {
     private String empId;
     private String name;
     private String email;
+    private String password;
     private String designation;
     private int experience;
     private boolean available;

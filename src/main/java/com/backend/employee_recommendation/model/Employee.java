@@ -38,7 +38,7 @@ public class Employee implements UserDetails {
     @Email
     private String email;
 
-    @NotNull
+//    @NotNull
     @JsonIgnore
     private String password;
 

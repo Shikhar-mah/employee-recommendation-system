@@ -36,3 +36,4 @@ build/
 entity_classes.txt
 .env
 codebase.txt
+*.txt
