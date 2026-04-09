@@ -1,8 +1,10 @@
 package com.backend.employee_recommendation.service;
 
+import com.backend.employee_recommendation.dto.LoginSuccessfulDTO;
 import com.backend.employee_recommendation.exceptions.EmployeeNotFoundException;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
+import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,6 +19,9 @@ import java.util.Optional;
 public class AuthenticationService {
 
     @Autowired
+    private JwtService jwtService;
+
+    @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
@@ -25,13 +30,21 @@ public class AuthenticationService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public Employee authenticateUser(String username, String password) {
+    public LoginSuccessfulDTO authenticateUser(String username, String password) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username, password)
         );
 
-        return employeeRepository.findByEmail(username)
+        Employee emp =  employeeRepository.findByEmail(username)
                 .orElseThrow(() -> new EmployeeNotFoundException("No employee was found with that email."));
+
+        String token = jwtService.generateToken(emp);
+
+        LoginSuccessfulDTO output_form = new LoginSuccessfulDTO();
+        output_form.setToken(token);
+
+        return output_form;
+
     }
 
     public void resetPassword(String email, String newPassword) {

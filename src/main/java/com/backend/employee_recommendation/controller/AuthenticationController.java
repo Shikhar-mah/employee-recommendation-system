@@ -1,6 +1,7 @@
 package com.backend.employee_recommendation.controller;
 
 import com.backend.employee_recommendation.dto.LoginRequest;
+import com.backend.employee_recommendation.dto.LoginSuccessfulDTO;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.service.AuthenticationService;
 import com.backend.employee_recommendation.service.EmployeeService;
@@ -25,7 +26,7 @@ public class AuthenticationController {
     private AuthenticationService authenticationService;
 
     @PostMapping("/auth/login")
-    public ResponseEntity<Employee> login(@RequestBody LoginRequest request){
+    public ResponseEntity<LoginSuccessfulDTO> login(@RequestBody LoginRequest request){
         return ResponseEntity.ok(
                 authenticationService.authenticateUser(
                         request.getEmail(), request.getPassword()
