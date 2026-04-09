@@ -14,6 +14,8 @@ public interface EmployeeService {
     Employee updateEmployee(EmployeeDTO employee, UUID employeeId);
     void deleteEmployee(UUID employeeId);
 
+    EmployeeDTO fetchMyDetails(String authorizationHeader);
+
     /* Functions not needed for now
 
     EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName);

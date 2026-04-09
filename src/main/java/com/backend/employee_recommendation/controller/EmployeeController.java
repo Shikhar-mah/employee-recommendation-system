@@ -40,4 +40,13 @@ public class EmployeeController {
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok().body("Employee Successfully deleted.");
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<EmployeeDTO> getMyDetails(
+            @RequestHeader("Authorization") String authorizationHeader
+            ){
+        return ResponseEntity.ok(employeeService.fetchMyDetails(authorizationHeader));
+    }
+
+
 }

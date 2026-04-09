@@ -33,6 +33,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private JwtService jwtService;
+
     //Adding a new employee
     @Override
     @Transactional
@@ -138,6 +141,37 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public void deleteEmployee(UUID employeeId) {
         employeeRepository.deleteById(employeeId);
+    }
+
+    @Override
+    public EmployeeDTO fetchMyDetails(String authorizationHeader) {
+//        String authHeader = authorizationHeader.getHeader("Authorization");
+        String jwt = authorizationHeader.substring(7);
+        String email = jwtService.extractUsername(jwt);
+
+        Employee employee = employeeRepository.findByEmail(email).get();
+
+        EmployeeDTO myDetails = new EmployeeDTO();
+        myDetails.setName(employee.getName());
+        myDetails.setEmpId(employee.getEmpId());
+        myDetails.setAvailable(employee.isAvailable());
+        myDetails.setEmail(email);
+        myDetails.setSkills(
+                employee.getSkills()
+                        .stream()
+                        .map(es -> {
+                            SkillProficiency sk = new SkillProficiency(
+                                    es.getSkill().getSkillName(),
+                                    es.getProficiency()
+                            );
+                            return sk;
+                        })
+                        .collect(Collectors.toList())
+        );
+        myDetails.setExperience(employee.getExperience());
+        myDetails.setDesignation(employee.getDesignation());
+
+        return myDetails;
     }
 
     //****************** ADDITIONAL FUNCTION REQUIREMENTS ************//
