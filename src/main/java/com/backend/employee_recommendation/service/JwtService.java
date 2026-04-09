@@ -45,7 +45,7 @@ public class JwtService {
 
     public String generateToken(UserDetails userDetails) {
         Optional<Employee> emp = employeeRepository.findByEmail(userDetails.getUsername());
-//        Map<String, Object> claims = new HashMap<>();
+        Map<String, Object> claims = new HashMap<>();
 //        claims.put("empId", emp.get().getEmpId());
 //        claims.put("uuid", emp.get().getId());
 //        claims.put("Name", emp.get().getName());
@@ -68,7 +68,7 @@ public class JwtService {
 
 
 //        return generateToken(claims, userDetails);
-        return generateToken(userDetails);
+        return generateToken(claims, userDetails);
     }
 
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
