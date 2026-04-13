@@ -2,6 +2,7 @@ package com.backend.employee_recommendation.service;
 
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.dto.SkillProficiency;
+import com.backend.employee_recommendation.exceptions.EmployeeNotAuthorizedException;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.model.EmployeeSkill;
 import com.backend.employee_recommendation.model.Skill;
@@ -11,10 +12,15 @@ import com.backend.employee_recommendation.repository.SkillRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -75,9 +81,82 @@ public class EmployeeServiceImpl implements EmployeeService {
     // Updating the existing employee details
     @Override
     @Transactional
-    public Employee updateEmployee(EmployeeDTO dto, UUID employeeId) {
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + employeeId));
+//    public Employee updateEmployee(EmployeeDTO dto, String email) {
+//        Employee employee = employeeRepository.findByEmail(email)
+//                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + email));
+//
+//        // Update simple fields
+//        if (Objects.nonNull(dto.getEmail()) && !"".equalsIgnoreCase(dto.getEmail())){
+//            employee.setEmail(dto.getEmail());
+//        }
+//
+//        if (Objects.nonNull(dto.getDesignation()) && !"".equalsIgnoreCase(dto.getDesignation())){
+//            employee.setDesignation(dto.getDesignation());
+//        }
+//
+//        if (Objects.nonNull(dto.getExperience())){
+//            employee.setExperience(dto.getExperience());
+//        }
+//
+//        if (Objects.nonNull(dto.getEmail())){
+//            employee.setAvailable(dto.isAvailable());
+//        }
+//
+//
+//        if(Objects.nonNull(dto.getSkills())){
+//            // Build map of existing skills for quick lookup
+//            Map<String, EmployeeSkill> existingSkillMap = employee.getSkills().stream()
+//                    .collect(Collectors.toMap(
+//                            es -> es.getSkill().getSkillName().toLowerCase(),
+//                            es -> es
+//                    ));
+//
+//            Set<String> processedSkillNames = new HashSet<>();
+//            List<EmployeeSkill> updatedSkills = new ArrayList<>();
+//
+//            for (SkillProficiency sp : dto.getSkills()) {
+//                String skillName = sp.getSkillName();
+//                String key = skillName.toLowerCase();
+//                processedSkillNames.add(key);
+//
+//                Skill skill = skillRepository.findBySkillName(skillName)
+//                        .orElseGet(() -> skillRepository.save(new Skill(skillName)));
+//
+//                EmployeeSkill existing = existingSkillMap.get(key);
+//                if (existing != null) {
+//                    // Update proficiency of existing skill
+//                    existing.setProficiency(sp.getProficiency());
+//                    updatedSkills.add(existing);
+//                } else {
+//                    // Create new association
+//                    EmployeeSkill es = new EmployeeSkill();
+//                    es.setEmployee(employee);
+//                    es.setSkill(skill);
+//                    es.setProficiency(sp.getProficiency());
+//                    updatedSkills.add(es);
+//                }
+//            }
+//
+//            // Add/update the processed skills (avoid duplicates)
+//            employee.getSkills().addAll(updatedSkills);
+//        }
+//
+//        return employeeRepository.save(employee);
+//    }
+
+    public Employee updateEmployee(String email, EmployeeDTO dto, String authHeader) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String jwt_email = auth.getName();
+
+
+        if(!Objects.equals(email, jwt_email)){
+            throw new EmployeeNotAuthorizedException("You are not authorized to update this entry!");
+        }
+
+
+        Employee employee = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + email));
 
         // Update simple fields
         if (Objects.nonNull(dto.getEmail()) && !"".equalsIgnoreCase(dto.getEmail())){
@@ -97,7 +176,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
 
 
-        if(Objects.nonNull(dto.getSkills())){
+        if(Objects.nonNull(dto.getSkills())) {
             // Build map of existing skills for quick lookup
             Map<String, EmployeeSkill> existingSkillMap = employee.getSkills().stream()
                     .collect(Collectors.toMap(

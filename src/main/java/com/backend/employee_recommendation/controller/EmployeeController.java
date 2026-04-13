@@ -3,6 +3,7 @@ package com.backend.employee_recommendation.controller;
 
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
+import com.backend.employee_recommendation.service.AuthenticationService;
 import com.backend.employee_recommendation.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,9 @@ public class EmployeeController {
     @Autowired
     EmployeeService employeeService;
 
+    @Autowired
+    private AuthenticationService authenticationService;
+
     //further improvements, display only employee dto
     @PostMapping("/add-employee")
     public ResponseEntity<Employee> addEmployee(@Valid @RequestBody EmployeeDTO employee){
@@ -30,9 +34,13 @@ public class EmployeeController {
         return ResponseEntity.ok(employeeService.fetchEmployeeList());
     }
 
-    @PutMapping("/update-employee/{id}")
-    public ResponseEntity<Employee> updateEmployee(@PathVariable UUID id, @Valid @RequestBody EmployeeDTO employee){
-        return ResponseEntity.ok(employeeService.updateEmployee(employee, id));
+    @PutMapping("/update-employee/{email}")
+    public ResponseEntity<Employee> updateEmployee(
+            @PathVariable String email,
+            @RequestHeader("Authorization") String authorizationHeader,
+            @Valid @RequestBody EmployeeDTO employee
+    ){
+        return ResponseEntity.ok(employeeService.updateEmployee(email, employee, authorizationHeader));
     }
 
     @DeleteMapping("/employee-delete/{id}")
