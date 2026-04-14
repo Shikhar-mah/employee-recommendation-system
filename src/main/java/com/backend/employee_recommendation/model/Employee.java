@@ -49,6 +49,7 @@ public class Employee implements UserDetails {
 
     private boolean available;
 
+    @NotNull
     private Role role;
 
     @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

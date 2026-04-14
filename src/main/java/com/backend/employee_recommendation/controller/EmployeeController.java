@@ -40,7 +40,7 @@ public class EmployeeController {
             @RequestHeader("Authorization") String authorizationHeader,
             @Valid @RequestBody EmployeeDTO employee
     ){
-        return ResponseEntity.ok(employeeService.updateEmployee(email, employee, authorizationHeader));
+        return ResponseEntity.ok(employeeService.updateEmployee(email, employee));
     }
 
     @DeleteMapping("/employee-delete/{id}")
