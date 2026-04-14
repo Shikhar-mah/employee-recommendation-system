@@ -15,7 +15,7 @@ public interface EmployeeService {
     Employee updateEmployee(String email, EmployeeDTO employee, String authHeader) throws EmployeeNotAuthorizedException;
     void deleteEmployee(UUID employeeId);
 
-    EmployeeDTO fetchMyDetails(String authorizationHeader);
+    EmployeeDTO fetchMyDetails();
 
     /* Functions not needed for now
 

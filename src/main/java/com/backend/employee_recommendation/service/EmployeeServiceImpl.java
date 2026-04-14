@@ -39,8 +39,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JwtService jwtService;
+//    @Autowired
+//    private JwtService jwtService;
 
     //Adding a new employee
     @Override
@@ -81,69 +81,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     // Updating the existing employee details
     @Override
     @Transactional
-//    public Employee updateEmployee(EmployeeDTO dto, String email) {
-//        Employee employee = employeeRepository.findByEmail(email)
-//                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + email));
-//
-//        // Update simple fields
-//        if (Objects.nonNull(dto.getEmail()) && !"".equalsIgnoreCase(dto.getEmail())){
-//            employee.setEmail(dto.getEmail());
-//        }
-//
-//        if (Objects.nonNull(dto.getDesignation()) && !"".equalsIgnoreCase(dto.getDesignation())){
-//            employee.setDesignation(dto.getDesignation());
-//        }
-//
-//        if (Objects.nonNull(dto.getExperience())){
-//            employee.setExperience(dto.getExperience());
-//        }
-//
-//        if (Objects.nonNull(dto.getEmail())){
-//            employee.setAvailable(dto.isAvailable());
-//        }
-//
-//
-//        if(Objects.nonNull(dto.getSkills())){
-//            // Build map of existing skills for quick lookup
-//            Map<String, EmployeeSkill> existingSkillMap = employee.getSkills().stream()
-//                    .collect(Collectors.toMap(
-//                            es -> es.getSkill().getSkillName().toLowerCase(),
-//                            es -> es
-//                    ));
-//
-//            Set<String> processedSkillNames = new HashSet<>();
-//            List<EmployeeSkill> updatedSkills = new ArrayList<>();
-//
-//            for (SkillProficiency sp : dto.getSkills()) {
-//                String skillName = sp.getSkillName();
-//                String key = skillName.toLowerCase();
-//                processedSkillNames.add(key);
-//
-//                Skill skill = skillRepository.findBySkillName(skillName)
-//                        .orElseGet(() -> skillRepository.save(new Skill(skillName)));
-//
-//                EmployeeSkill existing = existingSkillMap.get(key);
-//                if (existing != null) {
-//                    // Update proficiency of existing skill
-//                    existing.setProficiency(sp.getProficiency());
-//                    updatedSkills.add(existing);
-//                } else {
-//                    // Create new association
-//                    EmployeeSkill es = new EmployeeSkill();
-//                    es.setEmployee(employee);
-//                    es.setSkill(skill);
-//                    es.setProficiency(sp.getProficiency());
-//                    updatedSkills.add(es);
-//                }
-//            }
-//
-//            // Add/update the processed skills (avoid duplicates)
-//            employee.getSkills().addAll(updatedSkills);
-//        }
-//
-//        return employeeRepository.save(employee);
-//    }
-
     public Employee updateEmployee(String email, EmployeeDTO dto, String authHeader) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -223,10 +160,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public EmployeeDTO fetchMyDetails(String authorizationHeader) {
+    public EmployeeDTO fetchMyDetails() {
 //        String authHeader = authorizationHeader.getHeader("Authorization");
-        String jwt = authorizationHeader.substring(7);
-        String email = jwtService.extractUsername(jwt);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
 
         Employee employee = employeeRepository.findByEmail(email).get();
 

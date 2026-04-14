@@ -53,7 +53,7 @@ public class EmployeeController {
     public ResponseEntity<EmployeeDTO> getMyDetails(
             @RequestHeader("Authorization") String authorizationHeader
             ){
-        return ResponseEntity.ok(employeeService.fetchMyDetails(authorizationHeader));
+        return ResponseEntity.ok(employeeService.fetchMyDetails());
     }
 
 
