@@ -34,8 +34,9 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
-//                        .requestMatchers("/**/all-employee").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/employee/me").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/employee/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
 
                 );

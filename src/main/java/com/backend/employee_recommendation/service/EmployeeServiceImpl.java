@@ -3,8 +3,10 @@ package com.backend.employee_recommendation.service;
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.dto.SkillProficiency;
 import com.backend.employee_recommendation.exceptions.EmployeeNotAuthorizedException;
+import com.backend.employee_recommendation.exceptions.EmployeeNotFoundException;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.model.EmployeeSkill;
+import com.backend.employee_recommendation.model.Role;
 import com.backend.employee_recommendation.model.Skill;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
 import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
@@ -156,6 +158,18 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public void deleteEmployee(UUID employeeId) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Employee currentUser = employeeRepository.findByEmail(email)
+                .orElseThrow();
+        Employee target = employeeRepository.findById(employeeId)
+                .orElseThrow();
+
+        if (currentUser.getRole() == Role.USER && !currentUser.getId().equals(target.getId())) {
+            throw new EmployeeNotAuthorizedException("Not allowed");
+        }
+
         employeeRepository.deleteById(employeeId);
     }
 

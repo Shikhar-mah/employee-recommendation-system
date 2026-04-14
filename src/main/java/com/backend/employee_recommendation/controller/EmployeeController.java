@@ -44,7 +44,10 @@ public class EmployeeController {
     }
 
     @DeleteMapping("/employee-delete/{id}")
-    public ResponseEntity<String> deleteEmployee(@PathVariable UUID id){
+    public ResponseEntity<String> deleteEmployee(
+            @PathVariable UUID id,
+            @RequestHeader("Authorization") String authorizationHeader
+    ){
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok().body("Employee Successfully deleted.");
     }
