@@ -2,9 +2,8 @@ spring:
   application:
     name: employee-recommendation
   datasource:
-    url: jdbc:postgresql://localhost:5432/companydb
-    username: root
-    password: root
+    url: jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?user=postgres.wkrqlpnijmoeqyegrxsq&password=DMdnjoVuGGUEuL4e
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
