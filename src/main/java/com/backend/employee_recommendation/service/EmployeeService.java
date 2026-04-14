@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface EmployeeService {
     Employee addEmployee(EmployeeDTO employee);
     List<Employee> fetchEmployeeList();
-    Employee updateEmployee(String email, EmployeeDTO employee, String authHeader) throws EmployeeNotAuthorizedException;
+    Employee updateEmployee(String email, EmployeeDTO employee) throws EmployeeNotAuthorizedException;
     void deleteEmployee(UUID employeeId);
 
     EmployeeDTO fetchMyDetails();

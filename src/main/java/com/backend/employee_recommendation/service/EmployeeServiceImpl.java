@@ -5,6 +5,7 @@ import com.backend.employee_recommendation.dto.SkillProficiency;
 import com.backend.employee_recommendation.exceptions.EmployeeNotAuthorizedException;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.model.EmployeeSkill;
+import com.backend.employee_recommendation.model.Role;
 import com.backend.employee_recommendation.model.Skill;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
 import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
@@ -15,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -46,6 +48,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public Employee addEmployee(EmployeeDTO dto) {
+
         Employee employee = new Employee();
         employee.setEmpId(dto.getEmpId());
         employee.setName(dto.getName());
@@ -54,6 +57,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setDesignation(dto.getDesignation());
         employee.setExperience(dto.getExperience());
         employee.setAvailable(dto.isAvailable());
+        employee.setRole(dto.getRole());
 
         List<EmployeeSkill> employeeSkills = new ArrayList<>();
         for (SkillProficiency sp : dto.getSkills()) {
@@ -81,16 +85,27 @@ public class EmployeeServiceImpl implements EmployeeService {
     // Updating the existing employee details
     @Override
     @Transactional
-    public Employee updateEmployee(String email, EmployeeDTO dto, String authHeader) {
+    public Employee updateEmployee(String email, EmployeeDTO dto) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
         String jwt_email = auth.getName();
+        String roleStr = auth.getAuthorities().toString()
+                .replace("[ROLE_", "")
+                .replace("]", "");
 
+        Role role = Role.valueOf(roleStr);
 
-        if(!Objects.equals(email, jwt_email)){
+//        System.out.println("This is the auth string: " + role);
+//        System.out.println("This is the email string: " + jwt_email);
+
+//        if(!Objects.equals(email, jwt_email) && role.equals(Role.USER)){
+//            throw new EmployeeNotAuthorizedException("You are not authorized to update this entry!");
+//        }
+
+        if(role.equals(Role.USER)){
             throw new EmployeeNotAuthorizedException("You are not authorized to update this entry!");
         }
-
 
         Employee employee = employeeRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Employee not found with id: " + email));
@@ -109,8 +124,17 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
 
         if (Objects.nonNull(dto.getEmail())){
-            employee.setAvailable(dto.isAvailable());
+            employee.setEmail(dto.getEmail());
         }
+
+//        if(Objects.nonNull(dto.isAvailable())){
+//            employee.isAvailable(dto.isAvailable());
+//        }
+
+        if(Objects.nonNull(dto.getRole()) && role.equals(Role.ADMIN)){
+            employee.setRole(dto.getRole());
+        }
+
 
 
         if(Objects.nonNull(dto.getSkills())) {
