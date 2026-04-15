@@ -1,6 +1,7 @@
 package com.backend.employee_recommendation.dto;
 
 import com.backend.employee_recommendation.model.EmployeeSkill;
+import com.backend.employee_recommendation.model.Role;
 import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ public class EmployeeDTO {
     private String designation;
     private int experience;
     private boolean available;
+    private Role role;
     private List<SkillProficiency> skills;
 
 }

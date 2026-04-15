@@ -25,7 +25,10 @@ public class EmployeeController {
 
     //further improvements, display only employee dto
     @PostMapping("/add-employee")
-    public ResponseEntity<Employee> addEmployee(@Valid @RequestBody EmployeeDTO employee){
+    public ResponseEntity<Employee> addEmployee(
+            @Valid @RequestBody EmployeeDTO employee,
+            @RequestHeader("Authorization") String authenticationHeader
+    ){
         return ResponseEntity.ok(employeeService.addEmployee(employee));
     }
 
@@ -40,11 +43,14 @@ public class EmployeeController {
             @RequestHeader("Authorization") String authorizationHeader,
             @Valid @RequestBody EmployeeDTO employee
     ){
-        return ResponseEntity.ok(employeeService.updateEmployee(email, employee, authorizationHeader));
+        return ResponseEntity.ok(employeeService.updateEmployee(email, employee));
     }
 
     @DeleteMapping("/employee-delete/{id}")
-    public ResponseEntity<String> deleteEmployee(@PathVariable UUID id){
+    public ResponseEntity<String> deleteEmployee(
+            @PathVariable UUID id,
+            @RequestHeader("Authorization") String authorizationHeader
+    ){
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok().body("Employee Successfully deleted.");
     }
