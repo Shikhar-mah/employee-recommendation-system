@@ -25,7 +25,10 @@ public class EmployeeController {
 
     //further improvements, display only employee dto
     @PostMapping("/add-employee")
-    public ResponseEntity<Employee> addEmployee(@Valid @RequestBody EmployeeDTO employee){
+    public ResponseEntity<Employee> addEmployee(
+            @Valid @RequestBody EmployeeDTO employee,
+            @RequestHeader("Authorization") String authenticationHeader
+    ){
         return ResponseEntity.ok(employeeService.addEmployee(employee));
     }
 

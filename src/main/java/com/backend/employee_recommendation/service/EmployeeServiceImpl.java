@@ -50,6 +50,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public Employee addEmployee(EmployeeDTO dto) {
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String jwt_email = auth.getName();
+        String roleStr = auth.getAuthorities().toString()
+                .replace("[ROLE_", "")
+                .replace("]", "");
+
+        Role role = Role.valueOf(roleStr);
+
+        if(role.equals(Role.USER)){
+            throw new EmployeeNotAuthorizedException("You are not authorized to add an employee!");
+        }
+
         Employee employee = new Employee();
         employee.setEmpId(dto.getEmpId());
         employee.setName(dto.getName());
