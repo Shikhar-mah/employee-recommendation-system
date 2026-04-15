@@ -32,7 +32,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-         String authHeader = request.getHeader("Authorization");
+        String path = request.getRequestURI();
+        System.out.println("JwtFilter processing: " + path); // or use a logger
+
+        String authHeader = request.getHeader("Authorization");
 
          if(authHeader == null || !authHeader.startsWith("Bearer ")){
              filterChain.doFilter(request, response);
@@ -65,8 +68,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
          catch (Exception exception){
              handlerExceptionResolver.resolveException(request, response, null, exception);
          }
-
-
-
     }
 }
