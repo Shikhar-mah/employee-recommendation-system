@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
 
         Map<String, Object> response = new HashMap<>();
         response.put("message", ex.getMessage());
-        response.put("status", 403);
+        response.put("status", 401);
 
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
