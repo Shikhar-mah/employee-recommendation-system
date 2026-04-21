@@ -27,6 +27,7 @@ public class AuthenticationController {
 
     @PostMapping("/auth/login")
     public ResponseEntity<LoginSuccessfulDTO> login(@RequestBody LoginRequest request){
+        System.out.println("🎉Login attempt");
         return ResponseEntity.ok(
                 authenticationService.authenticateUser(
                         request.getEmail(), request.getPassword()

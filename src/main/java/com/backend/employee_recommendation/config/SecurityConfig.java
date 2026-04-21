@@ -45,6 +45,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html"       // Added exact match for entry point
                         ).permitAll()
                         .requestMatchers("/project/**").hasRole("ADMIN")
+//                        .requestMatchers("/employee/all-employees").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex ->
@@ -57,19 +58,4 @@ public class SecurityConfig {
 
         return http.build();
     }
-
-//    @Bean
-//    CorsConfigurationSource corsConfigurationSource() {
-//        CorsConfiguration configuration = new CorsConfiguration();
-//
-//        configuration.setAllowedOrigins(List.of("*"));
-//        configuration.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
-//        configuration.setAllowedHeaders(List.of("*"));
-//
-//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-//
-//        source.registerCorsConfiguration("/**",configuration);
-//
-//        return source;
-//    }
 }

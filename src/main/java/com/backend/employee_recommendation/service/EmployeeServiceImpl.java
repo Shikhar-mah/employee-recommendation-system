@@ -1,5 +1,6 @@
 package com.backend.employee_recommendation.service;
 
+import com.backend.employee_recommendation.dto.EmployeeCacheDTO;
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.dto.SkillProficiency;
 import com.backend.employee_recommendation.exceptions.EmployeeNotAuthorizedException;
@@ -13,6 +14,10 @@ import com.backend.employee_recommendation.repository.EmployeeSkillRepository;
 import com.backend.employee_recommendation.repository.SkillRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,20 +50,50 @@ public class EmployeeServiceImpl implements EmployeeService {
 //    @Autowired
 //    private JwtService jwtService;
 
-    //Adding a new employee
+    // Cache constants for consistency
+    private static final String CACHE_EMPLOYEES = "employees";
+    private static final String CACHE_PERSONAL_DETAILS = "employee";
+    private static final String CACHE_EMPLOYEE_SKILLS = "employeeSkills";
+
+    // -------------------------------------------------------------------------
+    // Helper: Convert Employee entity to EmployeeCacheDTO
+    // -------------------------------------------------------------------------
+    private EmployeeCacheDTO toCacheDto(Employee employee) {
+        EmployeeCacheDTO dto = new EmployeeCacheDTO();
+        dto.setId(employee.getId());
+        dto.setEmpId(employee.getEmpId());
+        dto.setName(employee.getName());
+        dto.setEmail(employee.getEmail());
+        dto.setDesignation(employee.getDesignation());
+        dto.setExperience(employee.getExperience());
+        dto.setAvailable(employee.isAvailable());
+        dto.setRole(employee.getRole());
+
+        if (employee.getSkills() != null) {
+            dto.setSkills(employee.getSkills().stream()
+                    .map(es -> new SkillProficiency(
+                            es.getSkill().getSkillName(),
+                            es.getProficiency()))
+                    .collect(Collectors.toList()));
+        } else {
+            dto.setSkills(new ArrayList<>());
+        }
+        return dto;
+    }
+
+    // -------------------------------------------------------------------------
+    // CREATE
+    // -------------------------------------------------------------------------
     @Override
     @Transactional
+    @CacheEvict(value = CACHE_EMPLOYEES, allEntries = true)
     public Employee addEmployee(EmployeeDTO dto) {
-
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String jwt_email = auth.getName();
         String roleStr = auth.getAuthorities().toString()
-                .replace("[ROLE_", "")
-                .replace("]", "");
-
+                .replace("[ROLE_", "").replace("]", "");
         Role role = Role.valueOf(roleStr);
 
-        if(role.equals(Role.USER)){
+        if (role.equals(Role.USER)) {
             throw new EmployeeNotAuthorizedException("You are not authorized to add an employee!");
         }
 
@@ -80,102 +115,104 @@ public class EmployeeServiceImpl implements EmployeeService {
             EmployeeSkill es = new EmployeeSkill();
             es.setEmployee(employee);
             es.setSkill(skill);
-            es.setProficiency(sp.getProficiency());   // enum: BEGINNER/INTERMEDIATE/ADVANCED
+            es.setProficiency(sp.getProficiency());
             employeeSkills.add(es);
         }
         employee.setSkills(employeeSkills);
         return employeeRepository.save(employee);
-        //return dto format
     }
 
-    //Fetching the entire list of employee
-    //further improvements (display through dto)
-    @Override
-    public List<Employee> fetchEmployeeList() {
-        return (List<Employee>) employeeRepository.findAll();
-    }
-
-    // Updating the existing employee details
+    //------------------------------------------------------------------------
+    // READ ALL (cached a dto)
+    //------------------------------------------------------------------------
     @Override
     @Transactional
-    public Employee updateEmployee(String email, EmployeeDTO dto) {
+    @Cacheable(value = CACHE_EMPLOYEES, key = "'all'")
+    public List<EmployeeCacheDTO> fetchEmployeeList() {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        String jwt_email = auth.getName();
         String roleStr = auth.getAuthorities().toString()
-                .replace("[ROLE_", "")
-                .replace("]", "");
-
+                .replace("[ROLE_", "").replace("]", "");
         Role role = Role.valueOf(roleStr);
 
-//        System.out.println("This is the auth string: " + role);
-//        System.out.println("This is the email string: " + jwt_email);
+        if (role.equals(Role.USER)) {
+            throw new EmployeeNotAuthorizedException("You are not authorized to access this section!");
+        }
 
-//        if(!Objects.equals(email, jwt_email) && role.equals(Role.USER)){
-//            throw new EmployeeNotAuthorizedException("You are not authorized to update this entry!");
-//        }
+        List<Employee> employees = employeeRepository.findAllWithSkills();
+        System.out.println("🔴The db has been hit.");
+        employees.forEach(emp -> emp.getSkills().size()); // force initialization
+        List<EmployeeCacheDTO> result = employees.stream()
+                .map(this::toCacheDto)
+                .collect(Collectors.toList());
+        System.out.println("Fetched employees: " + result.size());
+        return result;
+    }
 
-        if(role.equals(Role.USER)){
+    // -------------------------------------------------------------------------
+    // READ SINGLE FOR CACHE (used by other cached methods)
+    // -------------------------------------------------------------------------
+    @Override
+    @Transactional
+    @Cacheable(value = CACHE_EMPLOYEES, key = "#email")
+    public EmployeeCacheDTO getEmployeeByEmailForCache(String email) {
+        Employee employee = employeeRepository.findByEmailWithSkills(email)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with email: " + email));
+        System.out.println("🔴DB has been hit!!");
+        return toCacheDto(employee);
+    }
+
+    // -------------------------------------------------------------------------
+    // UPDATE
+    // (EMPLOYEE DETAILS)
+    // -------------------------------------------------------------------------
+    @Override
+    @Transactional
+    @CacheEvict(value = {CACHE_EMPLOYEES, CACHE_EMPLOYEE_SKILLS}, allEntries = true)
+    public Employee updateEmployee(String email, EmployeeDTO dto) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String roleStr = auth.getAuthorities().toString()
+                .replace("[ROLE_", "").replace("]", "");
+        Role role = Role.valueOf(roleStr);
+
+        if (role.equals(Role.USER)) {
             throw new EmployeeNotAuthorizedException("You are not authorized to update this entry!");
         }
 
         Employee employee = employeeRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + email));
+                .orElseThrow(() -> new RuntimeException("Employee not found with email: " + email));
 
-        // Update simple fields
-        if (Objects.nonNull(dto.getEmail()) && !"".equalsIgnoreCase(dto.getEmail())){
+        if (Objects.nonNull(dto.getEmail()) && !dto.getEmail().isBlank()) {
             employee.setEmail(dto.getEmail());
         }
-
-        if (Objects.nonNull(dto.getDesignation()) && !"".equalsIgnoreCase(dto.getDesignation())){
+        if (Objects.nonNull(dto.getDesignation()) && !dto.getDesignation().isBlank()) {
             employee.setDesignation(dto.getDesignation());
         }
-
-        if (Objects.nonNull(dto.getExperience())){
+        if (dto.getExperience() > 0) {
             employee.setExperience(dto.getExperience());
         }
-
-        if (Objects.nonNull(dto.getEmail())){
-            employee.setEmail(dto.getEmail());
-        }
-
-//        if(Objects.nonNull(dto.isAvailable())){
-//            employee.isAvailable(dto.isAvailable());
-//        }
-
-        if(Objects.nonNull(dto.getRole()) && role.equals(Role.ADMIN)){
+        employee.setAvailable(dto.isAvailable());
+        if (Objects.nonNull(dto.getRole()) && role.equals(Role.ADMIN)) {
             employee.setRole(dto.getRole());
         }
 
-
-
-        if(Objects.nonNull(dto.getSkills())) {
-            // Build map of existing skills for quick lookup
+        if (Objects.nonNull(dto.getSkills())) {
             Map<String, EmployeeSkill> existingSkillMap = employee.getSkills().stream()
                     .collect(Collectors.toMap(
                             es -> es.getSkill().getSkillName().toLowerCase(),
                             es -> es
                     ));
-
-            Set<String> processedSkillNames = new HashSet<>();
             List<EmployeeSkill> updatedSkills = new ArrayList<>();
-
             for (SkillProficiency sp : dto.getSkills()) {
-                String skillName = sp.getSkillName();
-                String key = skillName.toLowerCase();
-                processedSkillNames.add(key);
-
-                Skill skill = skillRepository.findBySkillName(skillName)
-                        .orElseGet(() -> skillRepository.save(new Skill(skillName)));
+                String key = sp.getSkillName().toLowerCase();
+                Skill skill = skillRepository.findBySkillName(sp.getSkillName())
+                        .orElseGet(() -> skillRepository.save(new Skill(sp.getSkillName())));
 
                 EmployeeSkill existing = existingSkillMap.get(key);
                 if (existing != null) {
-                    // Update proficiency of existing skill
                     existing.setProficiency(sp.getProficiency());
                     updatedSkills.add(existing);
                 } else {
-                    // Create new association
                     EmployeeSkill es = new EmployeeSkill();
                     es.setEmployee(employee);
                     es.setSkill(skill);
@@ -183,60 +220,61 @@ public class EmployeeServiceImpl implements EmployeeService {
                     updatedSkills.add(es);
                 }
             }
-
-            // Add/update the processed skills (avoid duplicates)
+            employee.getSkills().clear();
             employee.getSkills().addAll(updatedSkills);
         }
-
         return employeeRepository.save(employee);
     }
 
+    // -------------------------------------------------------------------------
+    // DELETE
+    // -------------------------------------------------------------------------
     @Override
+    @CacheEvict(value = {CACHE_EMPLOYEES, CACHE_EMPLOYEE_SKILLS}, allEntries = true)
     public void deleteEmployee(UUID employeeId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
-
         Employee currentUser = employeeRepository.findByEmail(email)
-                .orElseThrow();
+                .orElseThrow(() -> new EmployeeNotFoundException("Current user not found"));
         Employee target = employeeRepository.findById(employeeId)
-                .orElseThrow();
+                .orElseThrow(() -> new EmployeeNotFoundException("Target employee not found"));
 
         if (currentUser.getRole() == Role.USER && !currentUser.getId().equals(target.getId())) {
             throw new EmployeeNotAuthorizedException("Not allowed");
         }
-
         employeeRepository.deleteById(employeeId);
     }
 
+    // -------------------------------------------------------------------------
+    // FETCH MY DETAILS (not cached, uses DTO)
+    // -------------------------------------------------------------------------
     @Override
-    public EmployeeDTO fetchMyDetails() {
-//        String authHeader = authorizationHeader.getHeader("Authorization");
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
+    @Cacheable(value = CACHE_EMPLOYEES, key = "#email")
+    public EmployeeCacheDTO fetchMyDetails(String email) {
+        System.out.println("Entered the fetch detail function");
 
-        Employee employee = employeeRepository.findByEmail(email).get();
+        Employee employee = employeeRepository.findByEmailWithSkills(email)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
 
-        EmployeeDTO myDetails = new EmployeeDTO();
-        myDetails.setName(employee.getName());
-        myDetails.setEmpId(employee.getEmpId());
-        myDetails.setAvailable(employee.isAvailable());
-        myDetails.setEmail(email);
-        myDetails.setSkills(
-                employee.getSkills()
-                        .stream()
-                        .map(es -> {
-                            SkillProficiency sk = new SkillProficiency(
-                                    es.getSkill().getSkillName(),
-                                    es.getProficiency()
-                            );
-                            return sk;
-                        })
-                        .collect(Collectors.toList())
-        );
-        myDetails.setExperience(employee.getExperience());
-        myDetails.setDesignation(employee.getDesignation());
+        System.out.println("🔴Error DB is hit");
+
+        EmployeeCacheDTO myDetails = new EmployeeCacheDTO();
+
+        myDetails = toCacheDto(employee);
+
+        System.out.println("employee details fetched");
 
         return myDetails;
+    }
+
+    // -------------------------------------------------------------------------
+    // FOR SPRING SECURITY (loads full entity, not cached)
+    // -------------------------------------------------------------------------
+    @Override
+    @Transactional
+    public Employee loadUserByEmail(String email) {
+        return employeeRepository.findByEmailWithSkills(email)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
     }
 
     //****************** ADDITIONAL FUNCTION REQUIREMENTS ************//
@@ -268,31 +306,4 @@ public class EmployeeServiceImpl implements EmployeeService {
         List<EmployeeSkill> list_of_emp_skills = new ArrayList<>();
         return null;
     }
-
-    //*********************************************************************//
-
-
-    /*
-    ****************** ADDITIONAL FUNCTIONALITIES ******************
-    Adding one skill in case needed. Not much use in this project for now.
-    @Override
-    public EmployeeSkill employeeSkillAssignment(UUID employeeId, String skillName) {
-
-        //fetching employee and skills by ids
-        Employee employee = employeeRepository.findById(employeeId).get();
-        Skill skill = skillRepository.findBySkillName(skillName).get();
-
-        //creating a new object employee skill object
-        EmployeeSkill employeeSkill = new EmployeeSkill();
-
-        //Setting the values for employee skills
-        employeeSkill.setEmployee(employee);
-        employeeSkill.setSkill(skill);
-
-        return employeeSkillRepository.save(employeeSkill);
-    }
-     */
-
-
-
 }

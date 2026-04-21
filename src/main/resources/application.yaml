@@ -16,6 +16,7 @@ spring:
   data:
     redis:
       url: redis-cli -u redis://default:SQPoTlDi4TpRUen8sVNjHPR3rsNoeDNT@redis-10921.crce281.ap-south-1-3.ec2.cloud.redislabs.com:10921
+      timeout: 2000ms
       lettuce:
         pool:
           max-active: 8
@@ -38,3 +39,9 @@ security:
 logging:
   level:
     org.springframework.security: DEBUG
+    org:
+      hibernate:
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE

@@ -1,6 +1,8 @@
 package com.backend.employee_recommendation.controller;
 
 
+import com.backend.employee_recommendation.config.SecurityConfig;
+import com.backend.employee_recommendation.dto.EmployeeCacheDTO;
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.service.AuthenticationService;
@@ -8,6 +10,8 @@ import com.backend.employee_recommendation.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,7 +37,8 @@ public class EmployeeController {
     }
 
     @GetMapping("/all-employees")
-    public ResponseEntity<List<Employee>> getAllEmployees(){
+    public ResponseEntity<List<EmployeeCacheDTO>> getAllEmployees(){
+        System.out.println("👍Fetch All employees");
         return ResponseEntity.ok(employeeService.fetchEmployeeList());
     }
 
@@ -56,10 +61,10 @@ public class EmployeeController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<EmployeeDTO> getMyDetails(
-            @RequestHeader("Authorization") String authorizationHeader
-            ){
-        return ResponseEntity.ok(employeeService.fetchMyDetails());
+    public ResponseEntity<EmployeeCacheDTO> getMyDetails(){
+        System.out.println("😎Access self data");
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return ResponseEntity.ok(employeeService.fetchMyDetails(email));
     }
 
 
