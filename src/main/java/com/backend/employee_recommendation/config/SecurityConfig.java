@@ -45,6 +45,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html"       // Added exact match for entry point
                         ).permitAll()
                         .requestMatchers("/project/**").hasRole("ADMIN")
+//                        .requestMatchers("/employee/all-employees").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex ->

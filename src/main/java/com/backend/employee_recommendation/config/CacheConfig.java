@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.serializer.JdkSerializationRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
@@ -17,6 +18,7 @@ public class CacheConfig {
 
     public static final String EMPLOYEES = "employees";
     public static final String EMPLOYEE_SKILLS = "employeeSkills";
+    private static final String PERSONAL_DETAILS = "employee";
 //    public static final String PROJECTS = "projects";
 //    public static final String PROJECT_SKILLS = "projectSkills";
     public static final String SKILLS = "skills";
@@ -25,17 +27,9 @@ public class CacheConfig {
     @Bean
     public RedisCacheConfiguration cacheConfiguration() {
         return RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(10))
-                .disableCachingNullValues()
-                .serializeKeysWith(
-                        RedisSerializationContext.SerializationPair.fromSerializer(
-                                new StringRedisSerializer()
-                        )
-                )
                 .serializeValuesWith(
-                        RedisSerializationContext.SerializationPair.fromSerializer(
-                                new JdkSerializationRedisSerializer()
-                        )
+                        RedisSerializationContext.SerializationPair
+                                .fromSerializer(RedisSerializer.json())
                 );
     }
 
@@ -46,6 +40,7 @@ public class CacheConfig {
         return builder -> builder
                 .withCacheConfiguration(EMPLOYEES, baseConfig.entryTtl(Duration.ofMinutes(30)))
                 .withCacheConfiguration(EMPLOYEE_SKILLS, baseConfig.entryTtl(Duration.ofMinutes(30)))
+                .withCacheConfiguration(PERSONAL_DETAILS, baseConfig.entryTtl(Duration.ofMinutes(30)))
 //                .withCacheConfiguration(PROJECTS, baseConfig.entryTtl(Duration.ofMinutes(20)))
 //                .withCacheConfiguration(PROJECT_SKILLS, baseConfig.entryTtl(Duration.ofMinutes(20)))
                 .withCacheConfiguration(SKILLS, baseConfig.entryTtl(Duration.ofHours(1)));

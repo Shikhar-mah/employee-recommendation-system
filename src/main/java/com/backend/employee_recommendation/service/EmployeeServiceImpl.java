@@ -52,6 +52,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     // Cache constants for consistency
     private static final String CACHE_EMPLOYEES = "employees";
+    private static final String CACHE_PERSONAL_DETAILS = "employee";
     private static final String CACHE_EMPLOYEE_SKILLS = "employeeSkills";
 
     // -------------------------------------------------------------------------
@@ -128,8 +129,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     @Cacheable(value = CACHE_EMPLOYEES, key = "'all'")
     public List<EmployeeCacheDTO> fetchEmployeeList() {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String roleStr = auth.getAuthorities().toString()
+                .replace("[ROLE_", "").replace("]", "");
+        Role role = Role.valueOf(roleStr);
+
+        if (role.equals(Role.USER)) {
+            throw new EmployeeNotAuthorizedException("You are not authorized to access this section!");
+        }
+
         List<Employee> employees = employeeRepository.findAllWithSkills();
-        System.out.println("The db has been hit.");
+        System.out.println("🔴The db has been hit.");
         employees.forEach(emp -> emp.getSkills().size()); // force initialization
         List<EmployeeCacheDTO> result = employees.stream()
                 .map(this::toCacheDto)
@@ -147,6 +158,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeCacheDTO getEmployeeByEmailForCache(String email) {
         Employee employee = employeeRepository.findByEmailWithSkills(email)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with email: " + email));
+        System.out.println("🔴DB has been hit!!");
         return toCacheDto(employee);
     }
 
@@ -237,24 +249,21 @@ public class EmployeeServiceImpl implements EmployeeService {
     // FETCH MY DETAILS (not cached, uses DTO)
     // -------------------------------------------------------------------------
     @Override
-    @Transactional
-    @Cacheable(value = CACHE_EMPLOYEES)
-    public EmployeeDTO fetchMyDetails() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
+    @Cacheable(value = CACHE_EMPLOYEES, key = "#email")
+    public EmployeeCacheDTO fetchMyDetails(String email) {
+        System.out.println("Entered the fetch detail function");
+
         Employee employee = employeeRepository.findByEmailWithSkills(email)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
 
-        EmployeeDTO myDetails = new EmployeeDTO();
-        myDetails.setName(employee.getName());
-        myDetails.setEmpId(employee.getEmpId());
-        myDetails.setAvailable(employee.isAvailable());
-        myDetails.setEmail(email);
-        myDetails.setSkills(employee.getSkills().stream()
-                .map(es -> new SkillProficiency(es.getSkill().getSkillName(), es.getProficiency()))
-                .collect(Collectors.toList()));
-        myDetails.setExperience(employee.getExperience());
-        myDetails.setDesignation(employee.getDesignation());
+        System.out.println("🔴Error DB is hit");
+
+        EmployeeCacheDTO myDetails = new EmployeeCacheDTO();
+
+        myDetails = toCacheDto(employee);
+
+        System.out.println("employee details fetched");
+
         return myDetails;
     }
 
