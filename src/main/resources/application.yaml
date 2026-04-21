@@ -13,6 +13,23 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  data:
+    redis:
+      url: redis-cli -u redis://default:SQPoTlDi4TpRUen8sVNjHPR3rsNoeDNT@redis-10921.crce281.ap-south-1-3.ec2.cloud.redislabs.com:10921
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000
+      cache-null-value: false
+      key-prefix: "emp-rec::"
+      use-key-prefix: true
+
 security:
   jwt:
     secret-key: 3cfa76ef14937c1c0ea519f8fc057a80fcd04a7420f8e8bcd0a7567c272e007b
