@@ -1,7 +1,9 @@
 package com.backend.employee_recommendation.config;
 
+import com.backend.employee_recommendation.EmployeeRecommendationApplication;
 import com.backend.employee_recommendation.exceptions.EmployeeNotFoundException;
 import com.backend.employee_recommendation.repository.EmployeeRepository;
+import com.backend.employee_recommendation.service.EmployeeService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,10 +17,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class ApplicationConfiguration {
 
-    private EmployeeRepository employeeRepository;
+    private final EmployeeService employeeService;
+    private final PasswordEncoder passwordEncoder;
 
-    public ApplicationConfiguration(EmployeeRepository employeeRepository){
-        this.employeeRepository = employeeRepository;
+    public ApplicationConfiguration(EmployeeService employeeService, PasswordEncoder passwordEncoder){
+        this.employeeService = employeeService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Bean
@@ -26,15 +30,14 @@ public class ApplicationConfiguration {
         return config.getAuthenticationManager();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+//    @Bean
+//    public PasswordEncoder passwordEncoder() {
+//        return new BCryptPasswordEncoder();
+//    }
 
     @Bean
     public UserDetailsService userDetailsService() {
-        return email -> employeeRepository.findByEmail(email)
-                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
+        return email -> employeeService.loadUserByEmail(email);
     }
 
     @Bean

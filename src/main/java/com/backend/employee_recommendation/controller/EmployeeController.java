@@ -1,6 +1,7 @@
 package com.backend.employee_recommendation.controller;
 
 
+import com.backend.employee_recommendation.dto.EmployeeCacheDTO;
 import com.backend.employee_recommendation.dto.EmployeeDTO;
 import com.backend.employee_recommendation.model.Employee;
 import com.backend.employee_recommendation.service.AuthenticationService;
@@ -33,7 +34,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/all-employees")
-    public ResponseEntity<List<Employee>> getAllEmployees(){
+    public ResponseEntity<List<EmployeeCacheDTO>> getAllEmployees(){
         return ResponseEntity.ok(employeeService.fetchEmployeeList());
     }
 
